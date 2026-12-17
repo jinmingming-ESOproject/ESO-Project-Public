@@ -14,6 +14,8 @@ It is **not a compression format**. It does not reduce the total bytes stored. I
 
 This project is independent of ESO. It has its own source tree, build outputs, documentation, and logs. It reuses only concepts from the classic `.eso` layout: a PE host prefix, an aligned reserved region, a payload header, encrypted records, and a footer locator.
 
+> **⚠️ Notice — known issues:** This is an experimental entertainment project with known problems and limitations, not a real compression format. It does not reduce total storage, is unsuitable for important data or production use, and once the dedicated extractor exceeds the 4 GiB PE limit Windows may reject it as "not a valid Win32 application" (the CLI/Studio can still extract the file from the overlay). Use at your own risk.
+
 ## Meme reference
 
 <img src="docs/memes/ultrazip-1kb-chat.webp" alt="UltraZip meme reference: a 1 KB ZIP and a 4.86 GB dedicated extractor" width="420">
