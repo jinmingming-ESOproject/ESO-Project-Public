@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>Eso.Runtime</RootNamespace>
+    <AssemblyName>Eso.Runtime</AssemblyName>
+    <Description>ESO 创建、挂载与保存编排：组合 ISO 与 VHD/VHDX 载荷模块</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Eso.Core\Eso.Core.csproj" />
+    <ProjectReference Include="..\Eso.Payload.Iso\Eso.Payload.Iso.csproj" />
+    <ProjectReference Include="..\Eso.Payload.Vhd\Eso.Payload.Vhd.csproj" />
+  </ItemGroup>
+</Project>

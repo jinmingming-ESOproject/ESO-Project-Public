@@ -1,0 +1,87 @@
+<Window x:Class="Eso.Studio.Dialogs.BackgroundStatusWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ESO 后台保护"
+        Width="820" Height="760" MinWidth="680" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F172A" Foreground="#F8FAFC"
+        FontFamily="Microsoft YaHei UI"
+        ShowInTaskbar="True">
+    <Grid Margin="24,20,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="72"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Image x:Name="StatusImage" Width="64" Height="64" Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0">
+                <TextBlock Text="ESO 后台保护" FontSize="24" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                <TextBlock x:Name="SubtitleText" Margin="0,6,0,0" FontSize="13" Foreground="#94A3B8"
+                           Text="后台授权正在运行 · 正在检查驱动状态" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Margin="0,18,0,0" Padding="16" CornerRadius="10" Background="#1E293B">
+            <StackPanel>
+                <TextBlock Text="内核驱动" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                <TextBlock x:Name="DriverStateText" Margin="0,8,0,0" FontSize="17" FontWeight="SemiBold"
+                           Foreground="#F8FAFC" Text="正在检查…"/>
+                <TextBlock x:Name="DriverServiceText" Margin="0,4,0,0" FontSize="12" Foreground="#94A3B8"
+                           Text="服务：EsoXtsDisk"/>
+                <TextBlock x:Name="DriverDescriptionText" Margin="0,6,0,0" FontSize="12" Foreground="#CBD5E1"
+                           TextWrapping="Wrap" Text="驱动未运行时，L2/L3 授权不可用；后台仍会轮询控制设备。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Margin="0,12,0,0" Padding="16" CornerRadius="10" Background="#1E293B">
+            <StackPanel>
+                <TextBlock Text="后台授权" FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                <TextBlock x:Name="AgentStateText" Margin="0,8,0,0" FontSize="17" FontWeight="SemiBold"
+                           Foreground="#F8FAFC" Text="正在检查…"/>
+                <TextBlock x:Name="AgentDetailText" Margin="0,4,0,0" FontSize="12" Foreground="#CBD5E1"
+                           TextWrapping="Wrap" Text="正在读取授权队列…" />
+                <TextBlock x:Name="LastText" Margin="0,8,0,0" FontSize="12" Foreground="#94A3B8"
+                           TextWrapping="Wrap" Text="最近：暂无授权记录" />
+                <TextBlock x:Name="CountText" Margin="0,4,0,0" FontSize="12" Foreground="#94A3B8"
+                           Text="累计：请求 0 · 允许 0 · 拒绝 0" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="14" CornerRadius="10" Background="#172033">
+            <StackPanel>
+                <TextBlock Text="日志" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                <TextBlock x:Name="LogPathText" Margin="0,6,0,0" FontSize="12" Foreground="#94A3B8"
+                           TextWrapping="Wrap" Text=""/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="4" Margin="0,12,0,0" Padding="14" CornerRadius="10" Background="#111C31">
+            <StackPanel>
+                <TextBlock Text="与主界面的关系" FontSize="12" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap"
+                           Text="后台授权与主界面在同一个 Eso.Studio.exe 进程内运行。关闭这个窗口只会隐藏它；关闭主窗口时，如果 EsoXtsDisk 驱动正在运行，Studio 会缩到系统托盘继续处理授权请求。要真正结束进程，请用托盘菜单或这里的“退出 ESO Studio”。" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="打开日志" Width="96" Height="34" Margin="8,0,0,0"
+                    Click="OnOpenLog" Background="#1E293B" Foreground="#F8FAFC" BorderBrush="#334155"/>
+            <Button Content="打开 Studio" Width="108" Height="34" Margin="8,0,0,0"
+                    Click="OnOpenStudio" Background="#1E293B" Foreground="#F8FAFC" BorderBrush="#334155"/>
+            <Button Content="刷新状态" Width="96" Height="34" Margin="8,0,0,0"
+                    Click="OnRefresh" Background="#1E3A8A" Foreground="White" BorderBrush="#1D4ED8"/>
+            <Button Content="退出 ESO Studio" Width="122" Height="34" Margin="8,0,0,0"
+                    Click="OnExit" Background="#7F1D1D" Foreground="White" BorderBrush="#991B1B"/>
+        </StackPanel>
+    </Grid>
+</Window>

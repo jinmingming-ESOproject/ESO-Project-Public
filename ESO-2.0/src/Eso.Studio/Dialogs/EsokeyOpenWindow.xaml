@@ -1,0 +1,53 @@
+<Window x:Class="Eso.Studio.Dialogs.EsokeyOpenWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="打开密码加密密钥文件 — ESO Studio"
+        Width="560" Height="400" MinWidth="500" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#F7F9FC" FontFamily="Microsoft YaHei UI">
+    <Grid Margin="26,22,26,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="解锁 .esokey" FontSize="22" FontWeight="SemiBold" Foreground="#12324F"/>
+            <TextBlock x:Name="SourceText" Margin="0,6,0,0" Foreground="#6B7A8C" FontSize="12"
+                       TextWrapping="Wrap" Text=""/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="0,14,0,0" Padding="16" CornerRadius="8"
+                Background="White" BorderBrush="#DCE3EB" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="key_id" Grid.Row="0" Grid.Column="0" Foreground="#5A6C7D" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock x:Name="KeyIdText" Grid.Column="1" Grid.Row="0" FontFamily="Consolas" FontSize="16"
+                           Foreground="#12324F" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="密钥文件密码" Grid.Row="1" Grid.Column="0" Foreground="#5A6C7D" VerticalAlignment="Center"/>
+                <PasswordBox x:Name="PasswordBox" Grid.Column="1" Grid.Row="1" Height="32" Padding="8,0"/>
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="ErrorText" Grid.Row="2" Margin="0,12,0,0" Foreground="#B00020"
+                   FontSize="12" TextWrapping="Wrap" VerticalAlignment="Top"/>
+        <TextBlock Grid.Row="2" Margin="0,12,0,0" Foreground="#6B7A8C" FontSize="11"
+                   TextWrapping="Wrap" VerticalAlignment="Bottom"
+                   Text="密码只用于解开本地密文信封，不会写入日志、配置或剪贴板。密码错误时无法区分“密码错”和“文件被篡改”，这是 GCM 的设计。" />
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="取消" Width="86" Height="34" Margin="0,0,10,0" IsCancel="True" Click="OnCancel"/>
+            <Button x:Name="UnlockButton" Content="解锁" Width="96" Height="34"
+                    Style="{StaticResource PrimaryButton}" Click="OnUnlock"/>
+        </StackPanel>
+    </Grid>
+</Window>

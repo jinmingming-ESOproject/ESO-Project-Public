@@ -1,0 +1,295 @@
+1. 强制关机，再开机；连续中断启动 3 次进入 Windows 恢复环境（WinRE）。能进系统时，也可以按住 Shift 点“重启”进入高级启动。	1. Force power off and boot again; interrupt startup three times to enter Windows Recovery Environment (WinRE). If Windows still boots, hold Shift while clicking Restart to open Advanced Startup.
+2. WinRE → 高级选项 → 启动设置 → 重启 → 按 4 或 5 进入安全模式。安全模式默认不加载第三方内核驱动。	2. WinRE → Advanced options → Startup Settings → Restart → press 4 or 5 for Safe Mode. Safe Mode does not load third-party kernel drivers by default.
+3. 进入桌面后，优先打开 Studio → 驱动管理 → 停止/卸载驱动；也可以管理员 PowerShell 执行下面的命令。命令执行后重启，服务会消失。	3. On the desktop, open Studio → Driver Manager → stop/uninstall the driver first. Alternatively run the commands below in an administrator PowerShell. Restart after the commands so the service disappears.
+32 字节 DEK，对应 64 个十六进制字符。	32-byte DEK; 64 hexadecimal characters.
+32 字节 DEK（64 个十六进制字符）。	32-byte DEK (64 hexadecimal characters).
+4. 如果安全模式仍然蓝屏（驱动在启动阶段加载），在 WinRE 命令提示符执行下面的命令，先让系统能进桌面，再按第 3 步卸载。它只是临时恢复手段，不是长期方案。	4. If Safe Mode still blue-screens (the driver is loading during boot), run the command below in the WinRE command prompt to get back to the desktop, then follow step 3. This is only a temporary recovery measure, not a long-term fix.
+4096 字节（推荐）	4096 bytes (recommended)
+5. 如果 Secure Boot 开着，先在 UEFI 关闭 Secure Boot（仅限测试机），或改用正式签名驱动；关闭 Secure Boot 会降低启动完整性，必须理解这个代价。	5. If Secure Boot is enabled, disable it in UEFI first (test machines only), or switch to a properly signed driver. Disabling Secure Boot lowers boot integrity; understand that trade-off.
+512 字节（兼容旧系统）	512 bytes (legacy compatibility)
+6. 驱动卸载后，可在 certlm.msc 的“受信任的根证书颁发机构 / 受信任的发布者”中删除 CN=ESO Studio Local Driver 自签证书。私钥只在本机；确认不再需要再删。	6. After uninstalling the driver, open certlm.msc and remove the CN=ESO Studio Local Driver self-signed certificate from Trusted Root Certification Authorities / Trusted Publishers. The private key is local only; remove it only when you no longer need it.
+7. 如果连安全模式和 WinRE 都进不了系统，最后手段是在 WinRE 命令提示符离线加载 SYSTEM 注册表，把 EsoXtsDisk 服务的 Start 改为 4，或删除该服务键。这个步骤需要熟悉离线注册表操作的用户执行。	7. If neither Safe Mode nor WinRE can start, the last resort is to load the SYSTEM registry offline from the WinRE command prompt, set the EsoXtsDisk service Start value to 4, or delete the service key. This requires familiarity with offline registry editing.
+8192 字节	8192 bytes
+安全风险 · ESO Studio 固定提示	Security risk · ESO Studio fixed notice
+安装/修复驱动（UAC）	Install / repair driver (UAC)
+安装/修复驱动时，Studio 会在这台电脑上现场生成 CN=ESO Studio Local Driver 的自签证书，私钥只留在本机证书存储，不导出、不上传。把这张证书加入“受信任的发布者/根证书”会扩大本机信任边界；任何能使用该私钥的人都能签出被本机接受的驱动。启用测试签名模式还会让系统接受其他测试签名驱动，降低启动完整性。	When installing or repairing the driver, Studio creates a CN=ESO Studio Local Driver self-signed certificate on this PC. The private key stays in the local certificate store and is never exported or uploaded. Adding this certificate to Trusted Publishers/Trusted Roots expands the local trust boundary; anyone who can use that private key can sign a driver accepted by this machine. Enabling test signing also makes Windows accept other test-signed drivers and lowers boot integrity.
+安装包里的 EsoXtsDisk.sys 是未签名文件；Studio 会在本机生成自签证书并签名。这个动作必须先在测试模式下完成，否则内核会拒绝加载。	The EsoXtsDisk.sys in the package is unsigned. Studio creates a local self-signed certificate and embeds the signature on this PC. This must be done under test signing, otherwise the kernel rejects the driver.
+安装自签名驱动前的检查	Pre-install checks for the self-signed driver
+按住左键，在这里随机移动鼠标	Hold the left mouse button and move randomly in this area
+保存 txt…	Save txt…
+保存到 ESO	Save to ESO
+保存位置	Save location
+保存文件	Save file
+保护等级	Protection level
+编辑	Edit
+表格预览（只读）	Table preview (read-only)
+播放 / 暂停	Play / pause
+不能继续安装：系统还没有准备好接受自签名驱动	Cannot continue: the system is not ready for a self-signed driver
+测试签名模式用于加载自签名驱动；内核调试模式会配置 Windows 调试启动项。两者都改变启动配置，必须重启后生效。	Test signing is used to load self-signed drivers; kernel debugging configures a Windows debug boot entry. Both change boot configuration and take effect after a restart.
+策略只作用于直接打开控制设备的 I/O；已挂载卷的文件系统 I/O 仍需要 minifilter。	The policy only applies to I/O that directly opens the control device; file-system I/O on mounted volumes still needs a minifilter.
+查看：为什么自定义宿主界面有安全风险	View: why custom host UI is risky
+查询	Query
+创建并打开	Create and open
+创建磁盘	Create disk
+创建一个真正的 XTS 块设备容器。创建后可在 Studio 中挂载，首次使用时需要在磁盘管理里初始化并格式化。	Create a real XTS block-device container. After creation you can mount it in Studio; the first use requires initialization and formatting in Disk Management.
+创建真正的 ESO2/ESO3 稀疏磁盘容器。ESO2 是 32 位 LBA，ESO3 是 64 位 LBA；创建后需要手动挂载并在磁盘管理中格式化。	Create a real ESO2/ESO3 sparse disk container. ESO2 uses 32-bit LBA and ESO3 uses 64-bit LBA; after creation, mount it manually and format it in Disk Management.
+创建只写入头部和块表；首次挂载后请在“磁盘管理”中初始化磁盘并新建 NTFS/exFAT 卷。	Only the header and block table are written at creation. After the first mount, initialize the disk and create an NTFS/exFAT volume in Disk Management.
+磁盘	Disk
+打开	Open
+打开 .eso 容器	Open .eso container
+打开 ESO2 / ESO3 磁盘	Open ESO2 / ESO3 disk
+打开磁盘管理	Open Disk Management
+打开内核驱动管理：识别、启动/停止、启动类型、测试签名和调试模式。	Open kernel driver manager: inspect, start/stop, startup type, test signing, and debug mode.
+打开容器	Open container
+打开虚拟目录	Open virtual directory
+打开一个 .eso 文件开始	Start by opening an .eso file
+打开资源管理器	Open File Explorer
+当前 EsoXtsDisk 使用自签名证书。签名只说明文件由对应私钥签过，不代表代码没有漏洞或后门；驱动以内核权限运行，能访问内存、进程、文件和设备。建议只在测试机/虚拟机使用。	EsoXtsDisk currently uses a self-signed certificate. A signature only proves the file was signed by the corresponding private key; it does not prove the code is free of vulnerabilities or backdoors. The driver runs with kernel privileges and can access memory, processes, files, and devices. Use it only on test machines or virtual machines.
+导出	Export
+导出到本地	Export to local
+导入文件	Import file
+点击“开始采集”，然后在下面的深色区域里按住鼠标左键随机走一段轨迹（建议 5–10 秒）。轨迹点、时间间隔会与系统随机数混合，派生一段 256 位恢复密钥；该密钥只能以只读身份打开容器。	Click "Start capture", then hold the left mouse button and move randomly in the dark area below for 5–10 seconds. The path points and timing are mixed with system randomness to derive a 256-bit recovery key; this key can open the container in read-only mode only.
+读取保护	Read protection
+读写	Read/write
+队列	Queue
+返回驱动管理	Back to Driver Manager
+挂载磁盘	Mount disk
+关闭	Close
+管理驱动	Manage driver
+恢复密钥	Recovery key
+恢复密钥（Hex）。创建容器时会自动导出同名 .recovery.txt。	Recovery key (Hex). A matching .recovery.txt file is exported when the container is created.
+记住此应用，加入白名单	Remember this application and add it to the whitelist
+加密 ISO 容器工作台	Encrypted ISO container workbench
+建议只在可恢复的测试机/虚拟机中使用；生产机不要安装此测试驱动，也不要长期打开测试签名模式。	Use only on recoverable test machines or virtual machines. Do not install this test driver on production or office machines, and do not leave test signing enabled long-term.
+解锁	Unlock
+解锁 ESO 容器	Unlock ESO container
+界面定义	UI definition
+仅浏览	Browse only
+进程	Process
+禁用（不加载）	Disabled (do not load)
+就绪	Ready
+拒绝	Deny
+拒绝会同时阻止该应用后续的读取和写入；只读只允许读取。	Deny also blocks this application's later reads and writes; Read-only allows reads only.
+卷标	Volume label
+卷内目录	Volume directory
+开始采集	Start capture
+可读写	Read/write allowed
+可留空，也可粘贴已有的恢复密钥	Leave blank, or paste an existing recovery key
+可选：用鼠标轨迹生成一段恢复密钥，并导出为 txt。恢复密钥只能只读打开容器。	Optional: derive a recovery key from mouse movement and export it as txt. The recovery key can open the container read-only.
+可选：UiSpec JSON，用于宿主自定义窗口；留空则使用固定安全壳	Optional: UiSpec JSON for a host-defined window; leave blank to use the fixed security shell
+控制设备	Control device
+扩展名由容器格式决定：ESO2 保存为 .eso2，ESO3 保存为 .eso3。	The extension is determined by the container format: ESO2 saves as .eso2; ESO3 saves as .eso3.
+另存为…	Save as…
+浏览…	Browse…
+流式写入 ISO（低内存：按扇区直接落盘，再边读边加密）	Stream ISO writes (low memory: write sectors directly, then encrypt while reading)
+名称	Name
+内核驱动管理	Kernel Driver Manager
+内核驱动管理 — ESO Studio	Kernel Driver Manager — ESO Studio
+启动类型	Startup type
+启动类型写入服务注册表 Start 值。自动/系统启动会让驱动在下次开机时随系统加载；禁用则不会加载，直到你手动改回。	Startup type writes the service registry Start value. Automatic/System Start loads the driver at the next boot; Disabled keeps it unloaded until you change it back manually.
+启动驱动	Start driver
+启用 COW 写入层（勾选后写入密钥可修改；不勾选则 ISO 始终只读）	Enable COW write layer (when checked, the write key can modify data; otherwise the ISO stays read-only)
+启用测试签名模式（bcdedit testsigning；重启生效）	Enable test signing mode (bcdedit testsigning; takes effect after restart)
+启用内核调试模式（bcdedit debug；重启生效）	Enable kernel debug mode (bcdedit debug; takes effect after restart)
+切换到文本编辑	Switch to text editing
+清空白名单	Clear whitelist
+请求	Request
+请输入 DEK 后点击“挂载磁盘”。	Enter the DEK and click "Mount disk".
+驱动管理	Driver Manager
+驱动开关	Driver switch
+驱动状态：运行中表示内核读写层可用；已安装但未运行或未安装时，Studio 仍可浏览容器，但 ESO2/ESO3 挂载和内核加速不可用；自签名风险见“驱动管理”。	Driver status: Running means the kernel read/write layer is available. If the driver is installed but not running, or not installed, Studio can still browse containers, but ESO2/ESO3 mounting and kernel acceleration are unavailable. See "Driver Manager" for self-signing risk.
+取消	Cancel
+去开启测试模式	Turn on test signing
+确定	OK
+容量（GB）	Capacity (GB)
+容器格式	Container format
+如果已经蓝屏 / 无法启动，按顺序处理	If Windows blue-screens / cannot start, handle it in this order
+删除	Delete
+扇区大小	Sector size
+尚未采集。	No capture yet.
+使用此密钥	Use this key
+手动（按需加载）	Manual (load on demand)
+手动启用驱动	Enable driver manually
+输出文件	Output file
+输入	Input
+输入创建该磁盘时使用的 32 字节 DEK，共 64 个十六进制字符。Studio 只把它交给驱动，不写日志、不持久化。	Enter the 32-byte DEK used when creating this disk, as 64 hexadecimal characters. Studio passes it only to the driver; it is not logged or persisted.
+输入密钥	Enter key
+鼠标轨迹恢复密钥	Mouse-trajectory recovery key
+鼠标轨迹生成…	Generate from mouse trajectory…
+刷新	Refresh
+刷新识别	Refresh status
+宿主模板	Host template
+随机生成	Generate randomly
+提示：两个密钥必须不同；密钥不会写入容器，请自行妥善保存。VHDX 由系统虚拟磁盘服务创建，支持 64TB 级容量；VHD 格式上限为 2TB。镜像首次打开后需在磁盘管理中初始化并格式化。	Tip: the two keys must differ; keys are not stored in the container, so keep them safe. VHDX is created by the system virtual disk service and supports volumes up to 64 TB; VHD is limited to 2 TB. After the first open, initialize and format the image in Disk Management.
+停止	Stop
+停止驱动	Stop driver
+同一程序内选择载荷：VHD、VHDX 或 ISO。VHD/VHDX 是真正的虚拟磁盘，挂载后自行格式化为 NTFS/exFAT；ISO 可勾选 COW 写入层，不勾选则为只读虚拟目录。	Choose the payload in one application: VHD, VHDX, or ISO. VHD/VHDX are real virtual disks that you format as NTFS/exFAT after mounting; ISO can use a COW write layer, otherwise it is a read-only virtual directory.
+未打开	Not opened
+未打开容器	No container open
+未开启测试模式时，刚签好的驱动会被 Windows 内核代码完整性拒绝。常见结果是驱动启动失败、错误 0xC0000428（Windows 无法验证数字签名）；如果驱动在启动阶段加载，可能直接蓝屏、反复重启或无法进入系统。	Without test signing, the newly signed driver is rejected by Windows kernel code integrity. The usual result is a driver start failure with error 0xC0000428 (Windows cannot verify the digital signature); if the driver loads during boot, it may blue-screen, reboot repeatedly, or prevent Windows from starting.
+我已阅读上述说明，理解宿主界面可能收集/上传我的输入，仍继续	I have read the notice and understand the host UI may collect/upload my input; continue anyway
+系统调试选项	System debug options
+系统启动（较早加载）	System start (loaded earlier)
+写入层	Write layer
+写入密钥	Write key
+卸载	Uninstall
+新建 ESO 容器	New ESO container
+新建 ESO2 / ESO3 磁盘	New ESO2 / ESO3 disk
+新建 ESOX 盘	New ESOX disk
+新建容器	New container
+新建文件	New file
+新建文件夹	New folder
+选择设备后查询状态。	Select a device, then query its status.
+一般保持 4096。若要让旧系统或特定工具识别，可选 512；必须是 2 的幂。	Normally keep 4096. Use 512 only for legacy systems or specific tools; it must be a power of two.
+以上步骤只用于本机测试环境。不要在生产机、办公室机器或没有恢复介质的重要电脑上尝试自签名内核驱动。	The steps above are for a local test environment only. Do not try a self-signed kernel driver on a production, office, or important machine without recovery media.
+应用等级	Application level
+应用调试选项	Application debug options
+应用启动类型	Apply startup type
+用鼠标轨迹生成恢复密钥	Generate recovery key from mouse trajectory
+用系统程序打开	Open with system program
+源文件夹	Source folder
+载荷类型	Payload type
+这不是“安装失败”这么简单：蓝屏发生在内核里，Studio 和普通卸载程序都不一定能运行。请先确认下面的恢复方式你能接受，再继续。	This is not just an "installation failed" message: a blue screen happens in the kernel, and Studio or a normal uninstaller may not run. Confirm that you can accept the recovery steps below before continuing.
+正在读取容器头…	Reading container header…
+正在检查 EsoXtsDisk 驱动…	Checking EsoXtsDisk driver…
+正在检查测试签名和 Secure Boot…	Checking test signing and Secure Boot…
+正在识别驱动状态…	Identifying driver status…
+只创建稀疏文件，不会立即占满磁盘。ESO2 最大 2 TiB；ESO3 可以更大。建议先用 64 GB 测试。	Only a sparse file is created; disk space is not consumed immediately. ESO2 supports up to 2 TiB; ESO3 can be larger. Start with 64 GB for testing.
+只读	Read-only
+只读挂载（推荐）	Read-only mount (recommended)
+只读挂载让驱动拒绝写入；要写入请取消勾选。写入会直接修改 ESO2/ESO3 容器，请先备份。	Read-only mount makes the driver reject writes; clear this option to write. Writes modify the ESO2/ESO3 container directly; back it up first.
+只读密钥	Read-only key
+只读密钥仅能浏览；写入密钥可新建、修改并保存。密钥不会保存在容器中。	The read-only key can browse only; the write key can create, modify, and save. Keys are not stored in the container.
+重命名	Rename
+主页	Home
+准备创建。	Ready to create.
+自动（系统启动时加载）	Automatic (load at system startup)
+自签名不等于安全。签名只说明“这个文件由某张证书对应的私钥签过”，不证明代码没有漏洞、后门或恶意逻辑；驱动一旦加载就以 Windows 内核权限运行，可访问内存、进程、文件、设备与网络。	Self-signing is not the same as security. A signature only proves that a file was signed by the private key for a certificate; it does not prove the code has no vulnerabilities, backdoor, or malicious logic. Once loaded, the driver runs with Windows kernel privileges and can access memory, processes, files, devices, and networks.
+自签名驱动的风险（必须阅读）	Self-signed driver risk (must read)
+自签名驱动风险（常驻提示）	Self-signed driver risk (persistent notice)
+最大容量(MB)	Maximum capacity (MB)
+DEK 是 32 字节密钥，请输入 64 个十六进制字符。它不会写进容器文件，请自己保存；丢失后无法恢复数据。	A DEK is a 32-byte key; enter 64 hexadecimal characters. It is not written into the container; save it yourself. If lost, the data cannot be recovered.
+DEK（64 位 Hex）	DEK (64-digit Hex)
+ESO 读取保护	ESO read protection
+ESO 读取保护授权	ESO read protection authorization
+ESO 容器界面	ESO container UI
+ESO2 / ESO3 磁盘	ESO2 / ESO3 disk
+ESO2 使用 32 位 LBA，适合不超过 2 TiB 的盘；ESO3 使用 64 位 LBA，适合更大的盘。两者都是 XTS-AES 加密的稀疏块容器。	ESO2 uses 32-bit LBA and is suitable for disks up to 2 TiB; ESO3 uses 64-bit LBA and supports larger disks. Both are XTS-AES encrypted sparse block containers.
+EsoXtsDisk 负责 ESO2/ESO3 磁盘的挂载与内核级读写。这里可以识别、启动、停止、设置启动类型和调试选项。	EsoXtsDisk handles ESO2/ESO3 disk mounting and kernel-level I/O. Here you can inspect, start, stop, set the startup type, and configure debug options.
+EXE 宿主 + 空白预留区 + AES-256-GCM 加密 ISO。只读密钥浏览，写入密钥编辑；所有文件预览都在本软件内完成。	EXE host + blank reserved area + AES-256-GCM encrypted ISO. Browse with the read-only key, edit with the write key; all file previews happen inside this application.
+L1 不限制；L2 对直接读取控制设备的进程弹窗；L3 对所有应用弹窗；L4 只静默放行白名单。驱动只执行策略，弹窗由 Studio 负责。	L1 unrestricted; L2 prompts for processes that directly read the control device; L3 prompts for all applications; L4 silently allows only the whitelist. The driver only enforces policy; Studio shows the prompts.
+L1 无保护	L1 no protection
+L1 无保护；L2/L3 弹窗授权；L4 仅白名单静默放行。	L1 no protection; L2/L3 prompt for authorization; L4 silently allows the whitelist only.
+L2 读取保护 + 弹窗	L2 read protection + prompt
+L3 全应用弹窗	L3 prompt all applications
+L4 仅白名单（无弹窗）	L4 whitelist only (no prompt)
+NTFS 风格文件夹索引	NTFS-style folder index
+Studio 只负责把 ESO2/ESO3 挂载为 Windows 磁盘；文件浏览和格式化由资源管理器/磁盘管理完成。	Studio only mounts ESO2/ESO3 as Windows disks; file browsing and formatting are done in Explorer/Disk Management.
+VHDX（支持更大容量、重启后可重新解锁）	VHDX (larger capacity; can be unlocked again after restart)
+您可能被骗了	You may be being scammed
+ESO Studio 固定安全警告 · 内容不可被容器替换	ESO Studio fixed security warning · This text cannot be replaced by the container
+自签名驱动风险（常驻提示，不会因勾选而消失）	Self-signed driver risk (persistent; it will not disappear when you tick the checkbox)
+我已阅读并理解上述驱动风险，仍继续使用	I have read and understood the driver risk above and still want to continue
+驱动以内核权限运行	The driver runs with kernel privileges
+当前使用的是本机自签名测试驱动	This machine uses a locally self-signed test driver
+Studio 不能替你验证驱动的安全性	Studio cannot verify the driver for you
+你仍然可以选择不使用驱动	You can still choose not to use the driver
+我已阅读并理解上述风险；我知道自签名测试驱动以内核权限运行，仍要继续	I have read and understood the risks above; I know the self-signed test driver runs with kernel privileges and still want to continue
+取消，不使用驱动	Cancel, do not use the driver
+我已了解，继续	I understand, continue
+无驱动只读解密…	Driverless read-only decryption…
+无驱动只读解密	Driverless read-only decryption
+导出扇区范围	Export sector range
+导出整卷 VHDX	Export whole disk as VHDX
+导出整卷 VHD/VHDX	Export whole disk as VHD/VHDX
+导出整卷为动态 VHD/VHDX	Export whole disk as a dynamic VHD/VHDX
+整卷导出为动态 VHD 或 VHDX：ESO2 默认 VHD（更通用，超过 2 TB 上限时用 VHDX），ESO3 仅 VHDX；逻辑容量保持原大小，物理文件只占已分配/非零块，2 TiB 容器不会预占 2 TiB。读取侧沿用驱动的 BAT/块映射与 XTS 解密，但不加载 EsoXtsDisk。	Whole-volume export writes a dynamic VHD or VHDX: ESO2 defaults to VHD (more portable; VHDX when over the 2 TB limit), ESO3 is VHDX-only. Logical capacity is unchanged; the physical file only occupies allocated/non-zero blocks, so a 2 TiB container does not reserve 2 TiB. Reading reuses the driver's BAT/block mapping and XTS decryption without loading EsoXtsDisk.
+我已理解：无驱动模式不提供读保护，导出的明文不再受 ESO 容器保护	I understand: driverless mode provides no read protection, and exported plaintext is no longer protected by the ESO container
+起始扇区	Start sector
+扇区数量	Sector count
+HTML 网页	HTML page
+脚本/外部网络已被预览沙箱拦截	Scripts and external network are blocked by the preview sandbox
+驱动安全风险声明 — ESO Studio	Driver safety risk statement — ESO Studio
+ESO Studio 驱动安全风险声明 · 第一次使用驱动前必须阅读	ESO Studio driver safety risk statement · Read before using the driver for the first time
+这不是 Windows 的数字签名确认，也不是“安装成功”提示。它是在你允许一个内核驱动进入这台电脑之前，Studio 必须告诉你的风险。	This is not a Windows digital-signature confirmation or an "installation successful" message. It is the risk Studio must tell you before you allow a kernel driver onto this computer.
+驱动一旦加载，就在 Windows 内核中运行，能访问内存、进程、文件、设备和网络。它不需要经过普通应用的权限检查。一个有漏洞或带后门的驱动，影响范围远大于普通程序。	Once loaded, the driver runs in the Windows kernel and can access memory, processes, files, devices and the network. It does not go through the permission checks of ordinary applications. A vulnerable or backdoored driver has a much larger impact than an ordinary program.
+EsoXtsDisk 由本机现场生成的 CN=ESO Studio Local Driver 自签证书签名。自签名只证明“文件由这张证书对应的私钥签过”，不证明代码没有漏洞、后门或恶意逻辑；把这张证书加入受信任的发布者/根证书，会扩大本机信任边界。	EsoXtsDisk is signed by a locally generated CN=ESO Studio Local Driver self-signed certificate. Self-signing only proves the file was signed by the private key corresponding to this certificate; it does not prove the code has no bugs, backdoors or malicious logic. Adding this certificate to Trusted Publishers/Root expands the local trust boundary.
+启用测试签名模式会让 Windows 接受其他测试签名驱动，降低启动完整性。建议只在可恢复的测试机/虚拟机中使用，生产机不要安装，也不要长期打开测试签名。	Enabling test-signing mode makes Windows accept other test-signed drivers and lowers boot integrity. Use it only on a recoverable test machine or VM. Do not install on production machines and do not leave test signing enabled long-term.
+Studio 只能检查签名、服务状态和文件版本，不能审计驱动代码，也不能保证驱动只做界面上声明的事。任何来源不明的 EsoXtsDisk.sys、被替换的驱动文件、或要求你关闭 Secure Boot 的“修复工具”，都可能是攻击。	Studio can only check the signature, service state and file version. It cannot audit the driver code or guarantee that the driver does only what the UI claims. Any EsoXtsDisk.sys from an unknown source, a replaced driver file, or a "repair tool" that asks you to disable Secure Boot may be an attack.
+不安装驱动时，ESO2/ESO3 可以使用“无驱动只读解密”应急导出；ISO、VHD、VHDX 由 Windows 原生挂载，不需要本驱动。驱动只用于把 ESO2/ESO3 透明挂载成 Windows 磁盘。	Without the driver, ESO2/ESO3 can use driverless read-only decryption for emergency export; ISO, VHD and VHDX are mounted natively by Windows and do not need this driver. The driver is only used to mount ESO2/ESO3 transparently as Windows disks.
+DEK（64 Hex）	DEK (64 hex)
+密钥文件…	Key file...
+二维码…	QR code...
+不加载 EsoXtsDisk，直接用 DEK 在用户态解密并导出指定扇区，或把整卷导出为动态 VHD/VHDX。	Do not load EsoXtsDisk; decrypt the selected sectors, or export the whole volume as a dynamic VHD/VHDX, in user mode with the DEK.
+无驱动只读解密导出	Driverless read-only decryption export
+此模式不加载 EsoXtsDisk 内核驱动：L1–L4 读保护、白名单、授权队列都不会生效。导出的文件是明文，复制、上传或留在磁盘上后都不再受 ESO 容器保护。请只在你信任的本机、明确选择的目标路径使用。	This mode does not load the EsoXtsDisk kernel driver: L1-L4 read protection, whitelists and the authorization queue are all inactive. Exported files are plaintext and are no longer protected by the ESO container after copying, uploading or leaving them on disk. Use it only on a trusted local machine and at an explicitly chosen target path.
+DEK（64 Hex，不会写日志/配置）	DEK (64 hex, never written to logs/config)
+输入正确 DEK、选择范围后导出。导出过程只读容器，不写回。	Enter the correct DEK and choose a range, then export. Export only reads the container and never writes back.
+整卷导出为动态 VHD 或 VHDX：逻辑容量保持原大小，物理文件只占已分配/非零块，2 TiB 容器不会预占 2 TiB。ESO2 默认 VHD，也可选 VHDX；ESO3 仅 VHDX。读取侧沿用驱动的 BAT/块映射与 XTS 解密，但不加载 EsoXtsDisk。	Whole-volume export writes a dynamic VHD or VHDX: logical capacity is unchanged, while the physical file only grows for allocated/non-zero blocks, so a 2 TiB container does not reserve 2 TiB. ESO2 defaults to VHD and can also use VHDX; ESO3 is VHDX-only. Reading uses the driver's BAT/block mapping and XTS decryption without loading EsoXtsDisk.
+导出整卷为动态 VHDX	Export whole disk as dynamic VHDX
+生成密码加密密钥文件 — ESO Studio	Create a password-encrypted key file — ESO Studio
+密码加密密钥文件	Password-encrypted key file
+生成 .esokey 成品文件。文件里只有被密码加密的 DEK，不含明文密钥；二维码也只是同一个密文信封。	Create a finished .esokey file. The file contains only a password-encrypted DEK, not the plaintext key; the QR code is the same encrypted envelope.
+密码丢失后无法恢复密钥。建议至少 12 个字符或 4 个词；不要把密码和 .esokey 放在同一个地方。	A lost password cannot be recovered. Use at least 12 characters or 4 words; do not store the password and .esokey in the same place.
+密钥文件密码	Key file password
+确认密码	Confirm password
+尚未生成	Not generated yet
+Argon2id · 64 MiB · 3 次迭代	Argon2id · 64 MiB · 3 iterations
+二维码只包含 ESOK1 密文信封，不含明文 DEK 或密码；扫码后仍需输入密码。	The QR code contains only the ESOK1 encrypted envelope, not the plaintext DEK or password; you still need the password after scanning.
+设置密码后点击“生成并保存”。	Set a password, then click "Generate and save".
+生成并保存	Generate and save
+打开密码加密密钥文件 — ESO Studio	Open a password-encrypted key file — ESO Studio
+解锁 .esokey	Unlock .esokey
+密码只用于解开本地密文信封，不会写入日志、配置或剪贴板。密码错误时无法区分“密码错”和“文件被篡改”，这是 GCM 的设计。	The password is only used to open the local encrypted envelope and is never written to logs, configuration or the clipboard. When the password is wrong, GCM cannot distinguish "wrong password" from "tampered file" by design.
+EsoXtsDisk 自签名驱动风险	EsoXtsDisk self-signed driver risk
+第一次使用驱动前必须阅读 · 这是自签名驱动的具体限制，不是安装成功提示	Read before using the driver for the first time · These are the concrete limitations of a self-signed driver, not a success message
+EsoXtsDisk 不是微软或公共 CA 签名的正式发布驱动，而是由本机现场生成的自签证书签名。下面说明它在信任链、测试签名和代码审计上的实际问题。	EsoXtsDisk is not a formally released driver signed by Microsoft or a public CA. It is signed by a self-signed certificate generated locally on this machine. The following explains its real issues in the chain of trust, test signing and code audit.
+自签名驱动不是正式签名的驱动	A self-signed driver is not a formally signed driver
+安装/修复时，Studio 在这台电脑上现场生成 CN=ESO Studio Local Driver 自签证书；它不是公共 CA 或微软签名，Windows 默认不把它当作可信发布者。驱动一旦加载又在 Windows 内核中运行，能访问内存、进程、文件、设备和网络，影响范围远大于普通程序。	During install/repair, Studio generates a CN=ESO Studio Local Driver self-signed certificate on this machine. It is not signed by a public CA or Microsoft, and Windows does not treat it as a trusted publisher by default. Once loaded, the driver runs in the Windows kernel and can access memory, processes, files, devices and the network, with far greater impact than an ordinary program.
+这台电脑上的自签名驱动具体意味着什么	What the self-signed driver on this machine actually means
+• 证书来源：私钥只留在本机证书存储，不导出、不上传；证书由本机现场生成，换一台机器或重装系统后需要重新生成，不能当作厂商身份证明。	• Certificate origin: The private key stays only in the local certificate store and is never exported or uploaded. The certificate is generated locally, must be regenerated on another machine or after reinstalling Windows, and is not proof of a vendor's identity.
+• 信任边界：为了让 Windows 加载驱动，安装脚本可能把这张证书加入“受信任的发布者/根证书”。此后，任何能用该私钥签出的驱动都会被本机接受；私钥泄露或被复制，攻击者就能绕过这道信任。	• Trust boundary: To let Windows load the driver, the installer may add this certificate to Trusted Publishers/Root. After that, any driver signed with this private key is accepted by this machine; if the private key leaks or is copied, an attacker can bypass this trust.
+• 测试签名：开启 Secure Boot 或未启用 testsigning 的机器可能拒绝加载本驱动，常见表现为签名错误（如 0xC0000428）。启用测试签名后，Windows 也会接受其他测试签名驱动，启动完整性下降；关闭测试签名或重新开启 Secure Boot 后，本驱动可能无法加载。	• Test signing: Machines with Secure Boot on or testsigning off may refuse to load this driver, commonly shown as a signature error (such as 0xC0000428). With test signing enabled, Windows also accepts other test-signed drivers and boot integrity is reduced; if test signing is turned off or Secure Boot is re-enabled, this driver may fail to load.
+• 代码审计：Studio 只能检查签名、服务状态和文件版本，不能审计 EsoXtsDisk.sys 的代码，也不能保证它只做界面上声明的事。来源不明、被替换的 .sys，或要求你关闭 Secure Boot 的“修复工具”，都可能是攻击。	• Code audit: Studio can only check the signature, service state and file version. It cannot audit the EsoXtsDisk.sys code or guarantee that it does only what the UI claims. An EsoXtsDisk.sys from an unknown source, a replaced .sys, or a "repair tool" that asks you to disable Secure Boot may be an attack.
+不要把“Studio 能打开这个窗口”“驱动服务显示运行中”当作安全证明。建议只在可恢复的测试机/虚拟机中使用；生产机不要安装，也不要长期保留测试签名或受信任证书。	Do not treat "Studio can open this window" or "the driver service shows running" as proof of safety. Use only on a recoverable test machine or VM; do not install on production machines and do not keep test signing or the trusted certificate long-term.
+我已阅读上述自签名驱动风险；我知道它以内核权限运行、依赖本机证书信任，仍要继续	I have read the self-signed driver risks above; I understand that it runs with kernel privileges and depends on local certificate trust, and I still want to continue
+EsoXtsDisk 自签名驱动风险（常驻提示）	EsoXtsDisk self-signed driver risk (persistent notice)
+当前驱动由本机现场生成的 CN=ESO Studio Local Driver 自签证书签名，不是微软或公共 CA 签名，也不是厂商身份证明。私钥只留在本机证书存储；换机器或重装系统后需要重新生成证书和签名。	The current driver is signed by a CN=ESO Studio Local Driver self-signed certificate generated locally. It is not signed by Microsoft or a public CA and is not proof of a vendor's identity. The private key stays only in the local certificate store; the certificate and signature must be regenerated on another machine or after reinstalling Windows.
+为了让 Windows 加载，安装脚本可能把这张证书加入“受信任的发布者/根证书”，并启用 testsigning；部分机器还需要关闭 Secure Boot。这会把本机信任边界扩大到持有该私钥的任何驱动，也会让系统接受其他测试签名驱动，降低启动完整性。未启用测试签名时，本驱动可能直接加载失败（常见 0xC0000428 等签名错误）。	To let Windows load it, the installer may add this certificate to Trusted Publishers/Root and enable testsigning; some machines also require Secure Boot to be disabled. This expands the local trust boundary to any driver holding this private key and makes the system accept other test-signed drivers, reducing boot integrity. Without test signing, the driver may fail to load outright (commonly 0xC0000428 and similar signature errors).
+Studio 只能检查签名、服务状态和文件版本，不能审计驱动代码，也不能保证它只做界面声明的事。来源不明或被替换的 EsoXtsDisk.sys 可能是攻击。建议只在可恢复的测试机/虚拟机使用；生产机不要安装，也不要长期保留测试签名或受信任证书。	Studio can only check the signature, service state and file version. It cannot audit the driver code or guarantee that it does only what the UI claims. An EsoXtsDisk.sys from an unknown source or a replaced one may be an attack. Use only on a recoverable test machine or VM; do not install on production machines and do not keep test signing or the trusted certificate long-term.
+我已阅读上述自签名驱动风险，仍继续使用	I have read the self-signed driver risks above and still want to continue
+EsoXtsDisk 由本机自签证书签名，不是微软或公共 CA 签名。签名只证明文件由对应私钥签过，不代表代码没有漏洞或后门；驱动以内核权限运行，并可能依赖受信任证书与测试签名才能加载。	EsoXtsDisk is signed by a local self-signed certificate, not by Microsoft or a public CA. The signature only proves the file was signed by the corresponding private key, not that the code has no bugs or backdoors. The driver runs with kernel privileges and may depend on a trusted certificate and test signing to load.
+无驱动导出会产生不受保护的明文	Driverless export produces unprotected plaintext
+ESO 后台保护	ESO Background Protection
+后台授权正在运行 · 正在检查驱动状态	Background authorization is running · checking driver status
+内核驱动	Kernel driver
+正在检查…	Checking…
+服务：EsoXtsDisk	Service: EsoXtsDisk
+驱动未运行时，L2/L3 授权不可用；后台仍会轮询控制设备。	When the driver is not running, L2/L3 authorization is unavailable; the background service still polls the control devices.
+后台授权	Background authorization
+正在读取授权队列…	Reading the authorization queue…
+最近：暂无授权记录	Latest: no authorization records yet
+累计：请求 0 · 允许 0 · 拒绝 0	Totals: requests 0 · allowed 0 · denied 0
+日志	Log
+与主界面的关系	Relationship to the main window
+后台授权与主界面在同一个 Eso.Studio.exe 进程内运行。关闭这个窗口只会隐藏它；关闭主窗口时，如果 EsoXtsDisk 驱动正在运行，Studio 会缩到系统托盘继续处理授权请求。要真正结束进程，请用托盘菜单或这里的“退出 ESO Studio”。	Background authorization and the main window run in the same Eso.Studio.exe process. Closing this window only hides it; when you close the main window while the EsoXtsDisk driver is running, Studio minimizes to the system tray and keeps handling authorization requests. To actually end the process, use the tray menu or "Exit ESO Studio" here.
+打开日志	Open log
+打开 Studio	Open Studio
+刷新状态	Refresh status
+退出 ESO Studio	Exit ESO Studio
+后台状态	Background status
+打开后台保护状态：内核驱动、授权轮询、最近请求和日志。关闭主窗口后，驱动运行时会继续在托盘处理授权。	Open the background protection status: kernel driver, authorization polling, latest request and log. After closing the main window, authorization continues in the tray while the driver is running.
+运行中	Running
+已安装但未运行	Installed but not running
+未安装	Not installed
+L2/L3 授权队列可用；读取保护请求会在这里弹出确认。	The L2/L3 authorization queue is available; read-protection requests will prompt here.
+驱动未运行，L2/L3 授权队列不可用；Studio 仍会轮询控制设备，但不会收到新的待授权请求。	The driver is not running, so the L2/L3 authorization queue is unavailable; Studio still polls the control devices but receives no new pending authorization requests.
+正在等待用户授权	Waiting for user authorization
+轮询中 · 空闲	Polling · idle
+已停止	Stopped
+暂无授权记录	no authorization records yet
+卸载 PDO	Uninstall PDO
+先 detach 驱动槽，再请求父总线重新枚举，等待子 PDO 从设备树移除。与“卸载”不同：后者只释放驱动槽，PDO 可能仍留在设备树中。	Detach the driver slot, ask the parent bus to re-enumerate, then wait for the child PDO to leave the device tree. Unlike "Uninstall", which only releases the driver slot, the PDO may remain in the device tree.
+导出整卷镜像	Export whole disk image
+整卷导出：ESO2 512 扇区默认动态 VHD，可选 VHDX/IMG/QCOW2；4096 扇区默认 VHDX，也可选 IMG/QCOW2；其他扇区只提供稀疏 IMG/QCOW2。IMG/QCOW2 会生成同名 .meta.json sidecar 记录逻辑扇区大小。QCOW2 使用安装目录 redist 内置的 qemu-img 两阶段转换。读取沿用 BAT/XTS，但不加载 EsoXtsDisk。	Whole-volume export: ESO2 with 512-byte sectors defaults to dynamic VHD, with VHDX/IMG/QCOW2 selectable; 4096-byte sectors default to VHDX, with IMG/QCOW2 also selectable; other sector sizes offer sparse IMG/QCOW2 only. IMG/QCOW2 writes a sibling .meta.json sidecar recording the logical sector size. QCOW2 uses the bundled qemu-img in the installation redist directory for a two-stage conversion. Reads use BAT/XTS without loading EsoXtsDisk.
+

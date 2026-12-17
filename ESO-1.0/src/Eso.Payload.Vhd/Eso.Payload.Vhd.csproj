@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>Eso.Payload.Vhd</RootNamespace>
+    <AssemblyName>Eso.Payload.Vhd</AssemblyName>
+    <Description>ESO VHD/VHDX 动态镜像创建、附加、刷盘与容量约束</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Eso.Core\Eso.Core.csproj" />
+  </ItemGroup>
+</Project>

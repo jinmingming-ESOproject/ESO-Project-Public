@@ -1,0 +1,284 @@
+<Window x:Class="UltraZip.Studio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="UltraZip Studio — 极限压缩工作台" Width="1220" Height="780" MinWidth="1020" MinHeight="660"
+        Background="#F3F6FA" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver"
+        FontFamily="Microsoft YaHei UI, Segoe UI" WindowStartupLocation="CenterScreen">
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部工具栏（沿用 ESO Studio 布局） -->
+        <Border Grid.Row="0" Background="White" BorderBrush="#DCE3EB" BorderThickness="0,0,0,1" Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="Transparent" CornerRadius="6" Width="32" Height="32" Margin="0,0,10,0">
+                        <Image Source="Assets/ultrazip-256.png" Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="UltraZip Studio" FontSize="18" FontWeight="SemiBold" Foreground="#12324F" />
+                        <TextBlock Text="极限压缩工作台 · 1 KB 密钥包" FontSize="11" Foreground="#6B7A8C" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
+                    <Button Content="选择源文件" Click="OnPickSource" />
+                    <Button Content="生成压缩对" Style="{StaticResource PrimaryButton}" Click="OnGenerate" />
+                    <Rectangle Width="1" Height="24" Fill="#DCE3EB" Margin="4,0,12,0" />
+                    <Button Content="打开密钥包" Click="OnOpenKeyZip" />
+                    <Button x:Name="ExtractButton" Content="执行解压" Click="OnExtract" IsEnabled="False" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource HelpBadge}"
+                                ToolTip="密钥包是 1,024 字节的 zip；解压器是 PE 宿主 + 64 KB 预留区 + 加密载荷 + 32 字节定位器。两者配对（keyId 相同）才能还原。">
+                            <TextBlock Style="{StaticResource HelpGlyph}" />
+                        </Border>
+                    </StackPanel>
+                    <Rectangle Width="1" Height="24" Fill="#DCE3EB" Margin="4,0,12,0" />
+                    <Button x:Name="OpenFolderButton" Content="打开输出文件夹" Click="OnOpenOutFolder" IsEnabled="False" />
+                </StackPanel>
+
+                <Border x:Name="RoleBadge" Grid.Column="2" CornerRadius="12" Background="#E7F0F8"
+                        Padding="12,5" VerticalAlignment="Center">
+                    <TextBlock x:Name="RoleText" Text="未生成" Foreground="#1F6FB2" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 主体 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="288" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 侧边栏：压缩对清单 -->
+            <Border Grid.Column="0" Background="#FAFBFD" BorderBrush="#DCE3EB" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Padding="14,12" BorderBrush="#E7EDF3" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <TextBlock Text="压缩对清单" FontSize="15" FontWeight="SemiBold" Foreground="#12324F" />
+                            <TextBlock x:Name="TreeHint" Text="1 KB 密钥包 ↔ 自解密宿主" FontSize="11" Foreground="#7A8B9C"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <TreeView x:Name="PairTree" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="8,10">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="Padding" Value="2,3" />
+                                <Setter Property="FontSize" Value="13" />
+                                <Setter Property="Foreground" Value="#24384B" />
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        <TreeViewItem x:Name="TreeRoot" Header="尚未生成压缩对" IsExpanded="True" FontWeight="SemiBold">
+                            <TreeViewItem x:Name="TreeSource" Header="源文件 —" />
+                            <TreeViewItem x:Name="TreeExe" Header="专用解压器.exe —" />
+                            <TreeViewItem x:Name="TreeZip" Header="密钥包.zip —" />
+                        </TreeViewItem>
+                    </TreeView>
+
+                    <Border Grid.Row="2" Padding="14,8" BorderBrush="#E7EDF3" BorderThickness="0,1,0,0">
+                        <TextBlock x:Name="TreeSummary" Text="未生成压缩对" FontSize="11" Foreground="#7A8B9C"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#E7EDF3" ResizeBehavior="PreviousAndNext" />
+
+            <!-- 右侧内容 -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="White" BorderBrush="#DCE3EB" BorderThickness="0,0,0,1" Padding="18,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="PathText" Text="未选择源文件" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="#12324F" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="StatsText" Text="选择一个源文件，或打开一个 1 KB 密钥包" FontSize="11"
+                                       Foreground="#7A8B9C" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel x:Name="HeaderActions" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="Collapsed">
+                            <Button x:Name="VerifyHeaderButton" Content="验证解压" Click="OnValidateExtract" />
+                            <Button x:Name="RevealHeaderButton" Content="在资源管理器中显示" Click="OnRevealExe" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" Background="White">
+                    <!-- 欢迎页 -->
+                    <Grid x:Name="WelcomePanel" Background="#F7FAFD">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="600">
+                            <Border Width="96" Height="96" CornerRadius="18" Background="Transparent" HorizontalAlignment="Center">
+                                <Image Source="Assets/ultrazip-256.png" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                            <TextBlock Text="把多大的文件都压到 1 KB" FontSize="30" FontWeight="SemiBold"
+                                       Foreground="#12324F" HorizontalAlignment="Center" Margin="0,22,0,0" />
+                            <TextBlock Text="EXE 自解密宿主 + 64 KB 预留区 + 加密载荷 + 1 KB 密钥包。宣传口径：无损压到极限；诚实口径：解压器得把源文件背在身上。"
+                                       Foreground="#5A6C7D" TextWrapping="Wrap" TextAlignment="Center"
+                                       LineHeight="24" Margin="0,12,0,0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,28,0,0">
+                                <Button Content="生成压缩对" Width="150" Height="38" Style="{StaticResource PrimaryButton}" Click="OnGenerate" />
+                                <Button Content="打开 .zip 密钥包" Width="160" Height="38" Click="OnOpenKeyZip" />
+                            </StackPanel>
+                            <TextBlock Text="无损是真的，压缩是假的 · 仅供娱乐" Foreground="#8A9AAB" FontSize="11"
+                                       HorizontalAlignment="Center" Margin="0,18,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 生成结果 -->
+                    <ScrollViewer x:Name="ResultPanel" Visibility="Collapsed" Background="#F7FAFD"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="26,22,26,26">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="White" BorderBrush="#DCE3EB" BorderThickness="1" CornerRadius="8" Padding="16,13">
+                                    <StackPanel>
+                                        <TextBlock Text="源文件" FontSize="11" Foreground="#6B7A8C" />
+                                        <TextBlock x:Name="TxtSourceName" Text="毕业视频.mp4" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="#24384B" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="TxtSourceSize" Text="4.86 GB" FontSize="26" FontWeight="SemiBold"
+                                                   Foreground="#12324F" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Grid.Column="1" Text="→" FontSize="22" Foreground="#7A8B9C"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                <Border Grid.Column="2" Background="White" BorderBrush="#BBD7EF" BorderThickness="1" CornerRadius="8" Padding="16,13">
+                                    <StackPanel>
+                                        <TextBlock Text="密钥包 .zip（对外交付的“压缩结果”）" FontSize="11" Foreground="#1F6FB2" />
+                                        <TextBlock x:Name="TxtZipFile" Text="毕业视频.zip" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="#24384B" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="TxtZipSize" Text="1.00 KB" FontSize="26" FontWeight="SemiBold"
+                                                   Foreground="#1F6FB2" Margin="0,2,0,0" />
+                                        <TextBlock Text="1,024 字节 · 多大文件都自称压到 1 KB" FontSize="11" Foreground="#6B7A8C" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Grid.Column="3" Text="＋" FontSize="18" Foreground="#7A8B9C"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                <Border Grid.Column="4" Background="White" BorderBrush="#DCE3EB" BorderThickness="1" CornerRadius="8" Padding="16,13">
+                                    <StackPanel>
+                                        <TextBlock Text="专用解压器.exe（真正装数据的那位）" FontSize="11" Foreground="#6B7A8C" />
+                                        <TextBlock Text="专用解压器.exe" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="#24384B" Margin="0,5,0,0" />
+                                        <TextBlock x:Name="TxtExeSize" Text="4.86 GB" FontSize="26" FontWeight="SemiBold"
+                                                   Foreground="#12324F" Margin="0,2,0,0" />
+                                        <TextBlock x:Name="TxtExeNote" Text="源文件 + 头部开销" FontSize="11" Foreground="#6B7A8C" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Background="#E7F0F8" CornerRadius="8" Padding="16,13" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtJoke" FontSize="16" FontWeight="SemiBold" Foreground="#12324F"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="以上为宣传口径。数据并没有变小，只是从源文件搬进了 专用解压器.exe 的加密载荷里。"
+                                               FontSize="12" Foreground="#476A8C" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="White" BorderBrush="#DCE3EB" BorderThickness="1" CornerRadius="6" Padding="14,11" Margin="0,10,0,0">
+                                <TextBlock x:Name="TxtHonest" FontSize="12.5" Foreground="#17212B" TextWrapping="Wrap"
+                                           LineHeight="20" />
+                            </Border>
+
+                            <Border Background="White" BorderBrush="#DCE3EB" BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,14,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="112" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="SHA-256" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtSha" Grid.Row="0" Grid.Column="1" FontFamily="Consolas" FontSize="12"
+                                               Foreground="#17212B" TextWrapping="Wrap" Margin="0,4,0,4" />
+                                    <TextBlock Grid.Row="1" Text="载荷起点" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtOffset" Grid.Row="1" Grid.Column="1" Foreground="#17212B" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="2" Text="文件布局" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtLayout" Grid.Row="2" Grid.Column="1" Foreground="#17212B" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="3" Text="加密算法" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtAlgo" Grid.Row="3" Grid.Column="1" Foreground="#17212B" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="4" Text="密钥派生" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtKdf" Grid.Row="4" Grid.Column="1" Foreground="#17212B" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="5" Text="密钥指纹" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtKeyId" Grid.Row="5" Grid.Column="1" FontFamily="Consolas" FontSize="12" Foreground="#17212B" Margin="0,4,0,4" />
+                                    <TextBlock Grid.Row="6" Text="分块 / 耗时" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,4" />
+                                    <TextBlock x:Name="TxtChunkElapsed" Grid.Row="6" Grid.Column="1" Foreground="#17212B" FontSize="12" Margin="0,4,0,4" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="7" Text="输出位置" Foreground="#6B7A8C" FontSize="12" Margin="0,4,0,0" />
+                                    <TextBlock x:Name="TxtOutDir" Grid.Row="7" Grid.Column="1" Foreground="#17212B" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                <Button Content="验证解压" Height="34" Width="120" Style="{StaticResource PrimaryButton}" Click="OnValidateExtract" />
+                                <Button Content="在资源管理器中显示" Height="34" Width="170" Click="OnRevealExe" />
+                                <Button Content="复制宣传口径" Height="34" Width="130" Click="OnCopyJoke" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- 状态栏 -->
+        <Border Grid.Row="2" Background="#16324F" Padding="14,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusText" Text="就绪" Foreground="#D8E6F2" FontSize="12" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="StatusRight" Grid.Column="1" Text="" Foreground="#9FC0DA" FontSize="12" />
+                <Button Grid.Column="2" Content="关于" Click="OnAbout"
+                        Background="Transparent" Foreground="#CFE2F1" BorderThickness="0"
+                        Padding="10,0" FontSize="12"
+                        ToolTip="关于 UltraZip Studio：ESO 项目的附属娱乐项目" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

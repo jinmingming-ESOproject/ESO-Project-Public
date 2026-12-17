@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <RootNamespace>Eso.Studio</RootNamespace>
+    <AssemblyName>Eso.Studio</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- 只使用 WinForms 的 NotifyIcon；WPF 仍需 app-vhd.manifest 里的 PerMonitorV2 DPI 声明。 -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationIcon>..\..\branding\app.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <Description>ESO Studio：ESO 加密容器图形客户端</Description>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EsoEdition)' == ''">
+    <EsoEdition>Unified</EsoEdition>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EsoEdition)' == 'Vhd'">
+    <ApplicationManifest>app-vhd.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(EsoEdition)' == 'Unified'">
+    <!-- 统一版同时支持 VHD/VHDX 附加，附加接口需要管理员；沿用 Vhd 版清单。 -->
+    <ApplicationManifest>app-vhd.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Eso.Core\Eso.Core.csproj" />
+    <ProjectReference Include="..\Eso.Payload.Iso\Eso.Payload.Iso.csproj" />
+    <ProjectReference Include="..\Eso.Payload.Vhd\Eso.Payload.Vhd.csproj" />
+    <ProjectReference Include="..\Eso.Protocol\Eso.Protocol.csproj" />
+    <ProjectReference Include="..\Eso.Runtime\Eso.Runtime.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Localization\en.tsv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Resource Include="Assets\eso-studio-256.png" />
+    <Resource Include="Assets\eso-driver-running.ico" />
+    <Resource Include="Assets\eso-driver-stopped.ico" />
+    <Resource Include="Assets\eso-driver-running-256.png" />
+    <Resource Include="Assets\eso-driver-stopped-256.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="WinFsp.Native" Version="0.1.3-pre.5" />
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,48 @@
+<Window x:Class="Eso.Studio.Dialogs.MouseRecoveryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="鼠标轨迹恢复密钥" Width="760" Height="560"
+        WindowStartupLocation="CenterOwner" Background="#F7F9FC" ShowInTaskbar="False">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="用鼠标轨迹生成恢复密钥" FontSize="22" FontWeight="SemiBold" Foreground="#12324F" />
+        <TextBlock Grid.Row="1" Margin="0,6,0,12" Foreground="#6B7A8C" TextWrapping="Wrap"
+                   Text="点击“开始采集”，然后在下面的深色区域里按住鼠标左键随机走一段轨迹（建议 5–10 秒）。轨迹点、时间间隔会与系统随机数混合，派生一段 256 位恢复密钥；该密钥只能以只读身份打开容器。" />
+
+        <Border Grid.Row="2" Background="#102A3C" CornerRadius="8" ClipToBounds="True">
+            <Canvas x:Name="Pad" Background="Transparent" ClipToBounds="True"
+                    MouseMove="OnPadMouseMove" MouseLeftButtonDown="OnPadMouseDown"
+                    MouseLeftButtonUp="OnPadMouseUp">
+                <TextBlock x:Name="PadHint" Text="按住左键，在这里随机移动鼠标"
+                           Foreground="#7FA7BF" FontSize="18" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Canvas>
+        </Border>
+
+        <ProgressBar x:Name="Progress" Grid.Row="3" Height="8" Margin="0,12,0,0"
+                     Minimum="0" Maximum="1" Value="0" />
+        <TextBlock x:Name="StatusText" Grid.Row="4" Margin="0,10,0,0" Foreground="#42566B"
+                   TextWrapping="Wrap" Text="尚未采集。" />
+        <TextBox x:Name="KeyBox" Grid.Row="5" Margin="0,10,0,0" Height="58" Padding="8,6"
+                 IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas"
+                 ToolTip="恢复密钥（Hex）。创建容器时会自动导出同名 .recovery.txt。" />
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="StartButton" Content="开始采集" Width="110" Margin="0,0,8,0" Click="OnStart" />
+            <Button x:Name="SaveButton" Content="保存 txt…" Width="110" Margin="0,0,8,0"
+                    IsEnabled="False" Click="OnSaveTxt" />
+            <Button Content="使用此密钥" Width="120" Style="{StaticResource PrimaryButton}"
+                    IsDefault="True" Click="OnUseKey" />
+            <Button Content="取消" Width="92" Margin="8,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

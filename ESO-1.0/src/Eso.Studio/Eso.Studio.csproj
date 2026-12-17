@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <RootNamespace>Eso.Studio</RootNamespace>
+    <AssemblyName>Eso.Studio</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationIcon>..\..\branding\app.ico</ApplicationIcon>
+    <ApplicationManifest>app-vhd.manifest</ApplicationManifest>
+    <Platforms>x64</Platforms>
+    <Description>ESO Studio 1.0：经典 .eso 加密容器图形客户端（不含 ESOX 容器）</Description>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Eso.Core\Eso.Core.csproj" />
+    <ProjectReference Include="..\Eso.Payload.Iso\Eso.Payload.Iso.csproj" />
+    <ProjectReference Include="..\Eso.Payload.Vhd\Eso.Payload.Vhd.csproj" />
+    <ProjectReference Include="..\Eso.Protocol\Eso.Protocol.csproj" />
+    <ProjectReference Include="..\Eso.Runtime\Eso.Runtime.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Localization\en.tsv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Resource Include="Assets\eso-studio-256.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="WinFsp.Native" Version="0.1.3-pre.5" />
+  </ItemGroup>
+</Project>

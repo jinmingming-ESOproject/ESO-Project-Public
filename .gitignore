@@ -1,0 +1,24 @@
+# Build outputs / caches
+bin/
+obj/
+build/
+out/
+dist/
+.tmp/
+.nuget/
+.vs/
+*.user
+*.suo
+*.pdb
+*.cache
+*.log
+*.lastbuildstate
+*.tlog
+*.recipe
+
+# Local runtime data
+data/
+cache/
+logs/
+runtime/
+language.txt

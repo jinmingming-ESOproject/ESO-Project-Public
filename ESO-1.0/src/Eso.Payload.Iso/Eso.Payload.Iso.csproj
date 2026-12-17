@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>Eso.Payload.Iso</RootNamespace>
+    <AssemblyName>Eso.Payload.Iso</AssemblyName>
+    <Description>ESO ISO9660/Joliet 读写、目录索引与 COW 写入层基础</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Eso.Core\Eso.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>UltraZip.Studio</RootNamespace>
+    <AssemblyName>UltraZip.Studio</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>x64</Platforms>
+    <ApplicationIcon>Assets\ultrazip.ico</ApplicationIcon>
+    <Description>UltraZip Studio：ESO 附属娱乐项目「极限压缩工作台」</Description>
+    <LangVersion>latest</LangVersion>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UltraZip.Core\UltraZip.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\ultrazip-256.png" />
+    <Resource Include="Assets\ultrazip.ico" />
+  </ItemGroup>
+</Project>
