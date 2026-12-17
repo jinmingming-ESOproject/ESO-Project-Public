@@ -42,7 +42,7 @@ Validation environment: **VMware Workstation 17.5.1** (virtual hardware version 
 ## License
 
 - General project content, documentation, user interfaces, tools, and tests: **MIT** (see `LICENSE`).
-- Core self-developed container encryption/integration algorithms and related protocol/driver modules: **Apache License 2.0** (see `LICENSE-APACHE`).
+- Core self-developed container encryption/integration algorithms and related protocol/driver modules: **GPL-3.0-only** (see `LICENSE-GPL-3.0`).
 - See `LICENSING.md` for path-by-path scope and third-party notice notes.
 
 ## Safety notice

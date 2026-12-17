@@ -61,4 +61,4 @@ Validation environment: **VMware Workstation 17.5.1** (virtual hardware version 
 
 ## License
 
-General UI, CLI, docs, tools, and tests: MIT. Core encryption/integration algorithms, protocol, driver, and XTS code: Apache License 2.0. See the repository root `LICENSING.md` for the path-by-path scope.
+General UI, CLI, docs, tools, and tests: MIT. Core encryption/integration algorithms, protocol, driver, and XTS code: GPL-3.0-only. See the repository root `LICENSING.md` for the path-by-path scope.

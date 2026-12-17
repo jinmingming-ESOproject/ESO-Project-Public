@@ -61,4 +61,4 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 ## 许可证
 
-通用界面、CLI、文档、工具与测试：MIT。核心加密/整合算法、协议、驱动及 XTS 代码：Apache License 2.0。逐路径范围见仓库根目录 `LICENSING.md`。
+通用界面、CLI、文档、工具与测试：MIT。核心加密/整合算法、协议、驱动及 XTS 代码：GPL-3.0-only。逐路径范围见仓库根目录 `LICENSING.md`。
