@@ -1,88 +1,67 @@
-# ESO 2.0 — Optimized Edition
+# EsoXtsDisk — ESO 2.0 Raw XTS Disk Driver (Documentation Branch)
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Branch:** `v2` is branched from `main` (ESO 1.0) and keeps ESO 2.0 at the repository root. Its two driver branches are `v2-driver` (public documentation-only branch for `EsoXtsDisk`) and `wdk-driver` (frozen legacy `EsoDisk` reference).
+`EsoXtsDisk` is the maintained Windows kernel driver component for ESO 2.0 raw XTS containers (`.eso2` / `.eso3`). It exposes an attached encrypted container as a disk device under the Windows storage stack, while ESO 2.0 Studio manages attach/detach operations and access-protection policy.
 
-ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the ESO encrypted container system. It keeps the classic `.eso` container and adds the ESOX disk family, Windows kernel disk driver integration, key envelopes, driverless export, and logon-time persistent mounts.
+> **Documentation-only branch.** This public `v2-driver` branch intentionally contains Markdown documentation only. It does not contain driver source, headers, INF files, project files, build scripts, installation scripts, binaries, certificates, or build outputs. The implementation is maintained separately and is not distributed from this branch.
 
-## Branch layout
+## Branch lineage
 
-| Branch | Role |
-| --- | --- |
-| `main` (default) | **ESO 1.0** classic `.eso` container |
-| `ultrazip` | **UltraZip** entertainment project, branched from `main` |
-| `v2` | **ESO 2.0** optimized edition (this branch), branched from `main` |
-| `v2-driver` | **EsoXtsDisk** public documentation branch (Markdown only), branched from `v2` |
-| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (frozen, not deprecated) |
-
-> **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver is a frozen snapshot: no further updates are made, but it is not deprecated. It has been removed from this branch and is kept as a frozen reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained `EsoXtsDisk` driver is documented on the public `v2-driver` branch and distributed separately.
-
-## Directory layout
-
-| Path | Contents |
-| --- | --- |
-| `src/Eso.Core` | Classic ESO format, key roles, AES-256-GCM chunks, VFS index, random-access volume |
-| `src/Eso.Protocol` | Host/client TLS + ECDH handshake and AES-GCM frames |
-| `src/Eso.Payload.Iso` | ISO9660 + Joliet payload support |
-| `src/Eso.Payload.Vhd` | Dynamic VHD/VHDX payload support |
-| `src/Eso.Runtime` | Host session launch and executable-prefix runtime copy |
-| `src/Eso.Host` | Local host executable embedded in classic `.eso` files |
-| `src/Eso.Cli` | Classic container command-line tool |
-| `src/Eso.Studio` | WPF Studio client, XTS block devices, EsoXtsDisk client, exports, local API |
-| `driver/` | `EsoXtsDisk` installer script and package layout; the public `v2-driver` branch contains redacted documentation only (unsigned binaries are not stored in this branch) |
-| `installer/` | Inno Setup scripts for unified and specialized editions |
-| `tools/` | Build, file association and persistent-mount scripts |
-| `tests/` | `Eso.Tests` (18 tests) and `Eso.Studio.Tests` (26 tests) |
-| `docs/en`, `docs/zh` | Bilingual technical documentation |
-
-## What 2.0 adds over 1.0
-
-- **ESOX disks:** raw XTS block containers — ESO2 (`.eso2`, 32-bit LBA) and ESO3 (`.eso3`, 64-bit LBA), associated as `.esox`. They are sparse, thin-provisioned, and decrypted by `XtsBlockDevice` / `Eso3BlockDevice` or the kernel driver.
-- **`EsoXtsDisk` driver integration:** WDM kernel bus driver exposing attached containers as SCSI disks, with L1–L4 read protection and an authorization queue answered by Studio. The public `v2-driver` branch contains redacted documentation only; driver source and build scripts are distributed separately. The unsigned package is supplied separately under `driver\xts\unsigned` for installation.
-- **`.esokey`:** password-protected key envelopes (file or QR code) carrying the DEK and key ID.
-- **Driverless export:** user-mode read-only decryption to VHD, VHDX, sparse IMG, or QCOW2 with `.meta.json` sidecar.
-- **Persistent mounts:** DPAPI-protected per-user entries restored by an AtLogOn task (`Eso.Studio.exe --persist-mount`).
-- **Host-prefix launch optimization:** `EsoSessionHost` copies only the executable host prefix into a per-session runtime directory and passes the original `.eso` as `--eso`, so the 4.86 GB-scale data file is read by offset as ordinary data and can be atomically replaced on save. Windows never maps the overlay as executable image.
-
-## Build and tests
-
-Requires Windows 10/11 x64 and .NET SDK 9. From the repository root:
-
-```powershell
-dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
-dotnet test tests\Eso.Tests\Eso.Tests.csproj -c Release --nologo
-$env:ESO_QEMU_IMG = "<path to qemu-img.exe>"
-dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
+```text
+main (ESO 1.0)
+├── ultrazip (UltraZip entertainment project)
+└── v2 (ESO 2.0)
+    ├── v2-driver (this branch — documentation-only public branch for EsoXtsDisk)
+    └── wdk-driver (frozen initial WDK EsoDisk driver, not deprecated)
 ```
 
-See `docs/en/build-and-install.md` for build, installer creation, driver package placement, and third-party runtime requirements.
+This branch is a child of `v2`. `wdk-driver` is a sibling branch from `v2` holding the frozen initial WDK `EsoDisk` reference; it is frozen, not deprecated. ESO 2.0 Studio, the container libraries, and the CLI live on `v2`.
 
-## Documentation
+## Role in ESO 2.0
 
-- [Architecture and formats](docs/en/architecture.md)
-- [Protocol and keys](docs/en/protocol.md)
-- [Build and install](docs/en/build-and-install.md)
-- [User guide](docs/en/user-guide.md)
-- [Validation](docs/en/validation.md)
-- [Unified edition](docs/en/unified-edition.md)
-- [License scope](LICENSING.md)
+ESO 2.0 raw containers are XTS-encrypted block containers. Unlike ESO 1.0 `.eso` containers, they are not mounted through a user-mode PE loader. ESO 2.0 Studio attaches a container to `EsoXtsDisk`, and the driver presents the decrypted view as a disk in the Windows storage stack.
 
-## Validation
+The driver is a WDM bus driver. Its public design model is:
 
-Validation environment: **VMware Workstation 17.5.1** (virtual hardware version **21**), guest **Windows 10 x64**, .NET SDK **10.0.101** building `net9.0` / `net9.0-windows` projects.
+- a control interface used by ESO 2.0 Studio for attach/detach and protection commands;
+- a PnP bus object that owns child disk devices;
+- child disk PDOs consumed by the Windows storage stack when a container is attached.
 
-- Studio Release x64 build: 0 warnings, 0 errors (warnings as errors).
-- `Eso.Tests`: 18/18 passed.
-- `Eso.Studio.Tests`: 26/26 passed with `ESO_QEMU_IMG` configured.
-- Detailed scope and manual VM checks: `docs/en/validation.md` and `docs/zh/validation.md`.
+The driver does not create a volume by itself, and it never displays UI. Pending authorization requests are surfaced by ESO 2.0 Studio.
 
-## Security notes
+## Runtime model
 
-- ESO2/ESO3 mounting relies on a self-signed kernel driver requiring test signing; it lowers system trust and is intended for test machines or VMs only.
-- Container keys are held in memory while unlocked. Read/write role separation in classic containers is software-enforced over a shared DEK.
-- Containers with a `mode=host` UI manifest can display host-defined fields in the trusted unlock window; only open containers from sources you trust.
+- **Attach:** Studio supplies the container path and XTS key over the control interface. The driver validates the container header, opens the backing file, and applies a read-only attachment by default.
+- **Storage exposure:** Attaching creates a child disk device and reports a bus-relations change so the Windows storage stack enumerates it as a disk. Detach is a hard-removal path; offline is a soft logical detach that keeps the child device and backing handle alive.
+- **Read/write path:** Sector reads are decrypted in the kernel with AES-XTS. Full-sector writes are encrypted and written directly; partial-sector writes use read-modify-write. Writes on a read-only attachment fail with access denied, and a read-only policy entry reports write protection.
+- **Keys:** Key material stays in kernel memory only while an attachment is active and is cleared on detach, offline, and unload.
+- **Flush:** Flush requests reach the backing file so cached writes can be committed.
+- **Protection:** Each control device keeps its own protection level (L1-L4), a process policy allowlist, denied-access counters, and a pending authorization queue. Studio polls the queue, presents its own prompt, and submits the decision.
 
-## License
+Protection checks apply to the direct control-device path. Reads and writes through a mounted volume pass through `disk.sys` in the System context and require a separate minifilter or volume-level mechanism to attribute them to an originating user process. L1-L4 should therefore be understood as a direct-access guard, not a complete volume-level access-control system.
 
-General UI, CLI, docs, tools, and tests: **MIT** (`LICENSE`). Core encryption/integration algorithms, protocol, driver install glue, and XTS code: **GPL-3.0-only** (`LICENSE-GPL-3.0`). See `LICENSING.md` for the path-by-path scope.
+## Validation environment
+
+- **Virtualization:** VMware Workstation 17.5.1, virtual hardware version 21.
+- **Guest OS:** Windows 10 x64.
+- **Build validation:** Visual Studio 2022 with WDK 10.0.26100.0 completed an x64 build with 0 warnings and 0 errors.
+- **Runtime checks:** Manual checks in a test-signing VM cover service start/stop, container attach/detach, sector reads and writes, protection levels, and the authorization queue.
+- **Automation:** Kernel-mode runtime behavior currently has no automated CI.
+
+## Security boundaries
+
+- The driver is intended for isolated test VMs with test signing enabled. It does not have a production attestation signature.
+- The current prototype uses a permissive control-device security descriptor. Tighten it before any multi-user or production use.
+- The raw XTS key is supplied by a trusted ESO 2.0 Studio process. The control interface must not be exposed to untrusted processes.
+- Protection levels and the authorization queue cover the direct control-device path; mounted-volume I/O arrives from the System context.
+- Crash-consistency and power-loss behavior have not been validated. Partial-sector writes use read-modify-write and may be sensitive to interrupted writes.
+
+## Documentation and license
+
+- [Architecture overview (English)](docs/en/architecture.md)
+- [架构说明（中文）](docs/zh/architecture.md)
+- [Licensing scope](LICENSING.md)
+- [MIT License text](LICENSE.md)
+
+Documentation in this branch is licensed under the MIT License. Driver source, when distributed, is licensed under GPL-3.0-only. No driver source code is present in this branch.
