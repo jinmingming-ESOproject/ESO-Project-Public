@@ -6,6 +6,8 @@ Version: **1.0.0**
 
 ESO is a Windows research project for self-contained encrypted disk containers. The `main` branch is the root version, ESO 1.0: the classic `.eso` container features that remain after removing the ESOX container implementation that belongs to ESO 2.0. It is derived from the 2.0.1 source tree by removing ESOX-specific modules and entry points.
 
+> **⚠️ Legacy driver / security warning:** ESO 1.0 (`main`) retains the frozen initial WDK `EsoDisk` driver reference under `driver/` (also mirrored on `wdk-driver`). This old driver line has serious security risks and known problems: it is an incomplete plaintext passthrough prototype with no encryption/decryption, relies on local test signing instead of Microsoft signing, and can cause a blue screen or boot failure if misconfigured. Studio does not install or use it for normal `.eso` access. **Do not install it on production machines; use it only in a recoverable test VM.**
+
 ## Branch layout
 
 | Branch | Role |
