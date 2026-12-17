@@ -14,9 +14,9 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 | `ultrazip` | **UltraZip** entertainment project, branched from `main` |
 | `v2` | **ESO 2.0** optimized edition (this branch), branched from `main` |
 | `v2-driver` | **EsoXtsDisk** driver source and build package, branched from `v2` |
-| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (deprecated) |
+| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (frozen, not deprecated) |
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. It has been removed from this branch and is kept as a frozen historical reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained driver package is on `v2-driver`.
+> **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver is a frozen snapshot: no further updates are made, but it is not deprecated. It has been removed from this branch and is kept as a frozen reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained driver package is on `v2-driver`.
 
 ## Directory layout
 

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](#简体中文)
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver skeleton is deprecated and unsupported. It has been removed from this branch and is kept as a frozen historical reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. ESO 2.0 builds and runs without a WDK toolchain.
+> **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver skeleton is a frozen snapshot: no further updates are made, but it is not deprecated. It has been moved out of this branch and is kept as a frozen reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. ESO 2.0 builds and runs without a WDK toolchain.
 
 The driver source, project files, and build script for `EsoXtsDisk` are maintained on the **`v2-driver`** branch. This branch keeps only the installer script and the package layout expected by ESO 2.0.
 
@@ -26,7 +26,7 @@ The driver is self-signed on the local machine during installation and requires 
 
 ## 简体中文
 
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动骨架已弃置且不再支持；它已从本分支移除，作为冻结的历史参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或运行 ESO 2.0 不需要 WDK 工具链。
+> **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动骨架为冻结快照：不再更新，但并未弃置；它已从本分支移除，作为冻结参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或运行 ESO 2.0 不需要 WDK 工具链。
 
 `EsoXtsDisk` 的驱动源码、工程文件与构建脚本位于 **`v2-driver`** 分支。本分支只保留 ESO 2.0 所需的安装脚本与包布局。
 

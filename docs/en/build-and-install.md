@@ -34,7 +34,7 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 ## 3. Kernel drivers (optional)
 
-> **WDK status: deprecated.** The historical WDK/EsoDisk reference driver has been removed from this branch and is kept frozen on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory for historical reference. ESO 2.0 does not require a WDK toolchain.
+> **WDK status: frozen (not deprecated).** The historical WDK/EsoDisk driver is a frozen snapshot (no further updates, not deprecated). It has been moved out of this branch and is kept frozen on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. ESO 2.0 does not require a WDK toolchain.
 
 The `EsoXtsDisk` WDM kernel bus driver source, Visual Studio project, architecture notes, and `build-driver.ps1` are maintained on the **`v2-driver`** branch. ESO 2.0 consumes the unsigned binary package (`EsoXtsDisk.sys` + `EsoXtsDisk.inf`), which is **not stored on this branch**. To build an installer that supports driver enablement, build the package from `v2-driver` (or use a release package) and place those two files under `driver\xts\unsigned\`. The `install-xts-driver.ps1` script signs and installs them locally; see `driver\xts\README.md`.
 ## 4. Build the unified package

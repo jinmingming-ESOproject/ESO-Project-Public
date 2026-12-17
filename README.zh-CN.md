@@ -14,9 +14,9 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 | `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
 | `v2` | **ESO 2.0** 优化版（本分支），从 `main` 分出 |
 | `v2-driver` | **EsoXtsDisk** 驱动源码与构建包，从 `v2` 分出 |
-| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（已弃置） |
+| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（冻结，非弃置） |
 
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；它已从本分支移除，作为冻结的历史参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的驱动包位于 `v2-driver` 分支。
+> **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动为冻结快照：不再更新，但并未弃置；它已从本分支移除，作为冻结参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的驱动包位于 `v2-driver` 分支。
 
 ## 目录说明
 

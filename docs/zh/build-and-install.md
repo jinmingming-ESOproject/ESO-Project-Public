@@ -34,7 +34,7 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 ## 3. 内核驱动（可选）
 
-> **WDK 状态：已弃置。** 历史 WDK/EsoDisk 参考驱动已从本分支移除，冻结保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录作为历史参考。ESO 2.0 不需要 WDK 工具链。
+> **WDK 状态：已冻结（非弃置）。** 历史 WDK/EsoDisk 驱动为冻结快照（不再更新，并非弃置），已从本分支移除，冻结保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。ESO 2.0 不需要 WDK 工具链。
 
 `EsoXtsDisk` WDM 内核总线驱动的源码、Visual Studio 工程、架构说明与 `build-driver.ps1` 位于 **`v2-driver`** 分支。ESO 2.0 使用未签名二进制包（`EsoXtsDisk.sys` + `EsoXtsDisk.inf`），该包**不存放于本分支**。如需构建支持启用驱动的安装包，请从 `v2-driver` 构建（或使用发布包），再把这两个文件放到 `driver\xts\unsigned\`。`install-xts-driver.ps1` 会在本机签名并安装它们，详见 `driver\xts\README.md`。
 ## 4. 构建统一版安装包
