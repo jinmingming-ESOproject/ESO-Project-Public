@@ -14,10 +14,11 @@ ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目。`main` 
 | `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
 | `v2` | **ESO 2.0** 优化版，从 `main` 分出 |
 | `v2-driver` | **EsoXtsDisk** 驱动包，从 `v2` 分出 |
+| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（已弃置） |
 
 每个分支都把各自项目放在仓库根目录。此前单分支三目录的布局保留在标签 `archive/pre-branch-split`。
 
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；其源码仅作为历史参考保留在 `driver/`，构建或使用 ESO 1.0 不需要 WDK 工具链。
+> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；其源码保留在 `driver/`，并在 `wdk-driver` 分支（从 `v2` 分出）作为冻结参考保留；构建或使用 ESO 1.0 不需要 WDK 工具链。
 
 ## 包含内容
 
@@ -30,7 +31,7 @@ ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目。`main` 
 
 ## 不包含内容
 
-ESOX 裸磁盘容器（`.eso2`、`.eso3`、`.esox`、`.esokey`）、`EsoXtsDisk` 驱动包、驱动管理、读取保护授权、常驻挂载及无驱动只读导出属于 ESO 2.0，位于 `v2` 与 `v2-driver` 分支。
+ESOX 裸磁盘容器（`.eso2`、`.eso3`、`.esox`、`.esokey`）、`EsoXtsDisk` 驱动包、驱动管理、读取保护授权、常驻挂载及无驱动只读导出属于 ESO 2.0，位于 `v2` 与 `v2-driver` 分支；冻结的旧版 `EsoDisk` 参考位于 `wdk-driver` 分支。
 
 ## 构建与测试
 

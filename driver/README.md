@@ -2,7 +2,7 @@
 
 **English** | [简体中文](#简体中文)
 
-> **Deprecated / 已弃置:** This legacy WDK driver track is deprecated and unsupported. The source is kept for historical reference only; it is not required to build or use ESO 1.0.
+> **Deprecated / 已弃置:** This legacy WDK driver track is deprecated and unsupported. The source is kept for historical reference only; it is not required to build or use ESO 1.0. The same frozen package is also kept on the `wdk-driver` branch (branched from `v2`).
 
 `EsoDisk` is an early WDM filter driver skeleton kept for reference. It is not used by the ESO 1.0 Studio client for normal container access: classic `.eso` files are read in user mode by `EsoRandomAccessVolume`, or through the copied host executable and local protocol. The driver exists to document the historical build/sign/load path for kernel-side sector handling.
 
@@ -47,7 +47,7 @@ This skeleton is not a supported production driver and receives no compatibility
 
 ## 简体中文
 
-> **已弃置：** 旧 WDK 驱动路线已弃置且不再支持；源码仅作历史参考，构建或使用 ESO 1.0 不需要它。
+> **已弃置：** 旧 WDK 驱动路线已弃置且不再支持；源码仅作历史参考，构建或使用 ESO 1.0 不需要它。同一冻结包也保留在 `wdk-driver` 分支（从 `v2` 分出）。
 
 `EsoDisk` 是早期 WDM 过滤驱动骨架，仅作历史参考。ESO 1.0 Studio 的常规容器访问不使用该驱动：经典 `.eso` 由 `EsoRandomAccessVolume` 在用户态读取，或通过复制的宿主可执行文件与本地协议访问。保留它是为了记录内核侧扇区处理的历史编译/签名/加载链。
 

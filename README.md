@@ -14,10 +14,11 @@ ESO is a Windows research project for self-contained encrypted disk containers. 
 | `ultrazip` | **UltraZip** entertainment project, branched from `main` |
 | `v2` | **ESO 2.0** optimized edition, branched from `main` |
 | `v2-driver` | **EsoXtsDisk** driver package, branched from `v2` |
+| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (deprecated) |
 
 Each branch keeps its own project at the repository root. The earlier single-branch tree is preserved at tag `archive/pre-branch-split`.
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. Its source is retained under `driver/` for historical reference only; no WDK toolchain is required to build or use ESO 1.0.
+> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. Its source is retained under `driver/` and as a frozen reference on the `wdk-driver` branch (branched from `v2`); no WDK toolchain is required to build or use ESO 1.0.
 
 ## What is included
 
@@ -30,7 +31,7 @@ Each branch keeps its own project at the repository root. The earlier single-bra
 
 ## What is not included
 
-ESOX raw-disk containers (`.eso2`, `.eso3`, `.esox`, `.esokey`), the `EsoXtsDisk` driver package, driver manager, read-protection authorization, persistent mounts, and driverless read-only export belong to ESO 2.0 on the `v2` and `v2-driver` branches.
+ESOX raw-disk containers (`.eso2`, `.eso3`, `.esox`, `.esokey`), the `EsoXtsDisk` driver package, driver manager, read-protection authorization, persistent mounts, and driverless read-only export belong to ESO 2.0 on the `v2` and `v2-driver` branches; the frozen legacy `EsoDisk` reference is on `wdk-driver`.
 
 ## Build and test
 
