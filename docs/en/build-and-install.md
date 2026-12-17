@@ -34,6 +34,8 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 ## 3. Kernel drivers (optional)
 
+> **⚠️ Legacy driver / security warning:** The released 2.0.1 installer and the V2 driver path bundle the old `EsoXtsDisk` WDM driver build `0.1.0.194` (2026-11-22), older than the current maintained driver line. This old driver has serious security risks and known problems: test-signing/self-signed installation only, overly permissive control-device permissions (`D:(A;;GA;;;WD)`), incomplete volume-level access control, and no crash-consistency guarantees. **Do not install it on production machines; use it only in a recoverable test VM.**
+
 > **WDK status: frozen (not deprecated).** The historical WDK/EsoDisk driver is a frozen snapshot (no further updates, not deprecated). It has been moved out of this branch and is kept frozen on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. ESO 2.0 does not require a WDK toolchain.
 
 The public **`v2-driver`** branch contains redacted architecture documentation only; driver source, the Visual Studio project, and `build-driver.ps1` are distributed separately. ESO 2.0 consumes the unsigned binary package (`EsoXtsDisk.sys` + `EsoXtsDisk.inf`), which is **not stored on this branch**. To build an installer that supports driver enablement, use a release package (or build from the separately distributed driver source) and place those two files under `driver\xts\unsigned\`. The `install-xts-driver.ps1` script signs and installs them locally; see `driver\xts\README.md`.

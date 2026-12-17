@@ -6,6 +6,8 @@
 
 ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the ESO encrypted container system. It keeps the classic `.eso` container and adds the ESOX disk family, Windows kernel disk driver integration, key envelopes, driverless export, and logon-time persistent mounts.
 
+> **⚠️ Legacy driver / security warning:** ESO 2.0 (V2) still uses the old WDM driver line (`EsoXtsDisk`). The 2.0.1 installer bundles the older `EsoXtsDisk.sys` build `0.1.0.194` (2026-11-22), which predates the current maintained driver line. This old driver has serious security risks and known problems: it relies on a locally self-signed certificate and test signing, requires Secure Boot to be disabled, exposes overly permissive control-device permissions (`D:(A;;GA;;;WD)`), and does not provide complete volume-level access control or crash-consistency guarantees. **Do not install it on production machines; use it only in a recoverable test VM.**
+
 ## Branch layout
 
 | Branch | Role |

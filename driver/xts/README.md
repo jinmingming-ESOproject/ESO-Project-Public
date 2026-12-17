@@ -6,6 +6,8 @@
 
 > The driver source, Visual Studio project, and `build-driver.ps1` are maintained on the **`v2-driver`** branch. This branch only contains the installer script and package layout.
 
+> **⚠️ Legacy driver / security warning:** The 2.0.1 installer bundles the old `EsoXtsDisk` build `0.1.0.194` (2026-11-22), older than the current maintained driver line. This old driver has serious security risks and known problems (test-signing/self-signed only, overly permissive control-device DACL, incomplete volume-level access control, no crash-consistency guarantees). **Do not install it on production machines; use it only in a recoverable test VM.**
+
 ## Package layout
 
 The install script expects this layout:
@@ -84,6 +86,8 @@ The driver is self-signed, not signed by Microsoft or a public CA, and runs with
 `EsoXtsDisk` 是 ESO 2.0 使用的 WDM 内核总线驱动，用于把 ESO2/ESO3 裸 XTS 块容器作为 SCSI 子磁盘挂载到根总线（`ROOT\SYSTEM\0001`）下。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 与其通信。
 
 > 驱动源码、Visual Studio 工程与 `build-driver.ps1` 位于 **`v2-driver`** 分支。本分支只包含安装脚本与包布局。
+
+> **⚠️ 旧驱动与安全警告：** 2.0.1 安装包内置的是旧版 `EsoXtsDisk` 构建（`0.1.0.194`，2026-11-22 构建），早于当前维护的驱动版本。该旧驱动存在严重安全隐患和问题（仅支持测试签名与本机自签、控制设备权限过宽、缺少完整的卷级访问控制、没有崩溃一致性保证）。**禁止在生产机安装，仅限可恢复的测试虚拟机使用。**
 
 ### 包布局
 
