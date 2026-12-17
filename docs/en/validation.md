@@ -55,4 +55,4 @@ Coverage summary: classic key roles, ISO/VHD/VHDX payloads and host protocol (`E
 
 - Kernel driver verification requires a disposable test VM with test signing enabled. Do not install a self-signed kernel driver on production machines.
 - GUI automation is limited to layout/XAML and helper tests; interactive dialogs, UAC prompts, disk management, and real reboot flows are manual checks.
-- Validation covers the ESO 2.0 source tree on the `v2` branch only; classic 1.0, UltraZip, and the standalone driver package are validated separately on the `main`, `ultrazip`, and `v2-driver` branches.
+- Validation covers the ESO 2.0 source tree on the `v2` branch only; classic 1.0, UltraZip, and the two driver packages are validated separately on the `main`, `ultrazip`, `v2-driver`, and `wdk-driver` branches.

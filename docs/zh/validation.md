@@ -55,4 +55,4 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 - 内核驱动验收需要开启测试签名的一次性测试虚拟机；不要在主力生产机上安装自签名内核驱动。
 - 界面自动化仅覆盖布局/XAML 与辅助测试；交互对话框、UAC 提示、磁盘管理和真实重启流程为手工检查。
-- 本验收只覆盖 `v2` 分支上的 ESO 2.0 源码树；经典 1.0、UltraZip 与独立驱动包在 `main`、`ultrazip`、`v2-driver` 分支分别验收。
+- 本验收只覆盖 `v2` 分支上的 ESO 2.0 源码树；经典 1.0、UltraZip 与两个驱动包在 `main`、`ultrazip`、`v2-driver`、`wdk-driver` 分支分别验收。

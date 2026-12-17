@@ -18,7 +18,7 @@ ESO 2.0 是 ESO Studio 的当前演进版本。它在经典 `.eso` 容器之上�
 | `Eso.Host` | 嵌入经典容器前缀的本地宿主可执行文件 |
 | `Eso.Cli` | 命令行 create/info/verify/extract/decrypt |
 | `Eso.Studio` | WPF 图形客户端、XTS 块设备层、挂载、本地 API、导出、授权界面 |
-| `driver` | `EsoXtsDisk` 安装脚本与包布局；驱动源码/构建位于 `v2-driver`（旧 WDK/EsoDisk 路线已弃置） |
+| `driver` | `EsoXtsDisk` 安装脚本与包布局；驱动源码/构建位于 `v2-driver`；冻结的旧 WDK/EsoDisk 参考位于 `wdk-driver` |
 | `installer` | Inno Setup 统一版与专用版安装脚本 |
 | `tools` | 发布构建、文件关联、常驻挂载脚本 |
 

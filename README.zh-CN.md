@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-> **分支：** `v2` 从 `main`（ESO 1.0）分出，并将 ESO 2.0 放在仓库根目录。独立的 `EsoXtsDisk` 驱动源码与构建包位于 `v2-driver` 分支。
+> **分支：** `v2` 从 `main`（ESO 1.0）分出，并将 ESO 2.0 放在仓库根目录。两个驱动分支为 `v2-driver`（`EsoXtsDisk`）与 `wdk-driver`（冻结的旧版 `EsoDisk` 参考）。
 
 ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码版本。它保留经典 `.eso` 容器，并新增 ESOX 磁盘家族、Windows 内核磁盘驱动接入、密钥信封、无驱动导出与登录后常驻挂载。
 
@@ -14,8 +14,9 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 | `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
 | `v2` | **ESO 2.0** 优化版（本分支），从 `main` 分出 |
 | `v2-driver` | **EsoXtsDisk** 驱动源码与构建包，从 `v2` 分出 |
+| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（已弃置） |
 
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；它已从本分支移除，仅在 `main` 作为历史参考保留。构建或使用 ESO 2.0 不需要 WDK 工具链；独立驱动包在 `v2-driver` 分支维护。
+> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；它已从本分支移除，作为冻结的历史参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的驱动包位于 `v2-driver` 分支。
 
 ## 目录说明
 
@@ -56,6 +57,16 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 ```
 
 构建、安装包制作、驱动包放置与第三方运行时要求见 `docs/zh/build-and-install.md`。
+
+## 文档
+
+- [架构与格式](docs/zh/architecture.md)
+- [协议与密钥](docs/zh/protocol.md)
+- [构建与安装](docs/zh/build-and-install.md)
+- [用户使用说明](docs/zh/user-guide.md)
+- [验收说明](docs/zh/validation.md)
+- [统一版说明](docs/zh/unified-edition.md)
+- [许可证范围](LICENSING.md)
 
 ## 验收
 

@@ -172,18 +172,19 @@ Out of scope: someone with the write key can export the whole volume; an adminis
 - Protocol version is fixed at `eso-sc/1`; mismatched `proto` fields cause immediate disconnect.
 - Client and host version fields are diagnostic and do not negotiate the protocol.
 - New frame types should use unused numeric values; unknown types should be rejected as unsupported.
+
 ## 9. EsoXtsDisk IOCTL and authorization protocol
 
 ESO2/ESO3 containers are mounted through the EsoXtsDisk WDM kernel bus driver rather than the PE host protocol. Studio opens `\\.\EsoXtsDisk` and exchanges fixed-layout buffers:
 
 | IOCTL | Purpose |
 | --- | --- |
-|  0x00226410 Protection Get | Query protection level, whitelist count, denied read/write counters |
-|  0x0022E414 Protection Set | Set protection level for an attached slot |
-|  0x0022E418 Policy Add | Add a process policy entry (image path, access mask, optional read-only flag) |
-|  0x0022A41C Policy Clear | Clear the policy list |
-|  0x00226420 Auth Query | Fetch the next pending authorization request |
-|  0x0022E424 Auth Respond | Submit allow/deny for a request ID |
+| 0x00226410 Protection Get | Query protection level, whitelist count, denied read/write counters |
+| 0x0022E414 Protection Set | Set protection level for an attached slot |
+| 0x0022E418 Policy Add | Add a process policy entry (image path, access mask, optional read-only flag) |
+| 0x0022A41C Policy Clear | Clear the policy list |
+| 0x00226420 Auth Query | Fetch the next pending authorization request |
+| 0x0022E424 Auth Respond | Submit allow/deny for a request ID |
 
 Authorization request fields: device path, request ID, process ID, access mask, protection level, flags, pending count, and image name. Responses are a 16-byte fixed structure containing request ID and decision. Protection state is a 40-byte structure; policy entries are 528 bytes; authorization info is 552 bytes.
 

@@ -18,7 +18,7 @@ ESO 2.0 is the current evolution of ESO Studio. It keeps the classic `.eso` cont
 | `Eso.Host` | Local host executable embedded as the classic container prefix |
 | `Eso.Cli` | Command-line create/info/verify/extract/decrypt |
 | `Eso.Studio` | WPF graphical client, XTS block device layer, mounts, local API, export, authorization UI |
-| `driver` | `EsoXtsDisk` install script and package layout; driver source/build live on `v2-driver` (legacy WDK/EsoDisk track is deprecated) |
+| `driver` | `EsoXtsDisk` install script and package layout; driver source/build live on `v2-driver`; the frozen legacy WDK/EsoDisk reference is on `wdk-driver` |
 | `installer` | Inno Setup scripts for unified and specialized editions |
 | `tools` | Release build, file association, and persistent-mount scripts |
 

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Branch:** `v2` is branched from `main` (ESO 1.0) and keeps ESO 2.0 at the repository root. The standalone `EsoXtsDisk` driver source and build package live on the `v2-driver` branch.
+> **Branch:** `v2` is branched from `main` (ESO 1.0) and keeps ESO 2.0 at the repository root. Its two driver branches are `v2-driver` (`EsoXtsDisk`) and `wdk-driver` (frozen legacy `EsoDisk` reference).
 
 ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the ESO encrypted container system. It keeps the classic `.eso` container and adds the ESOX disk family, Windows kernel disk driver integration, key envelopes, driverless export, and logon-time persistent mounts.
 
@@ -14,8 +14,9 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 | `ultrazip` | **UltraZip** entertainment project, branched from `main` |
 | `v2` | **ESO 2.0** optimized edition (this branch), branched from `main` |
 | `v2-driver` | **EsoXtsDisk** driver source and build package, branched from `v2` |
+| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (deprecated) |
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. It has been removed from this branch and is retained only on `main` for historical reference. Building or using ESO 2.0 does not require a WDK toolchain; the standalone driver package is maintained on `v2-driver`.
+> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. It has been removed from this branch and is kept as a frozen historical reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained driver package is on `v2-driver`.
 
 ## Directory layout
 
@@ -56,6 +57,16 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 ```
 
 See `docs/en/build-and-install.md` for build, installer creation, driver package placement, and third-party runtime requirements.
+
+## Documentation
+
+- [Architecture and formats](docs/en/architecture.md)
+- [Protocol and keys](docs/en/protocol.md)
+- [Build and install](docs/en/build-and-install.md)
+- [User guide](docs/en/user-guide.md)
+- [Validation](docs/en/validation.md)
+- [Unified edition](docs/en/unified-edition.md)
+- [License scope](LICENSING.md)
 
 ## Validation
 
