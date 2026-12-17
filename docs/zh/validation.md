@@ -46,5 +46,5 @@ dotnet test tests\Eso.Tests\Eso.Tests.csproj -c Release --nologo
 
 ## 说明
 
-- 本验收只针对 `main` 分支上的 ESO 1.0 源码树。ESO 2.0、两个驱动包与 UltraZip 在 `v2`、`v2-driver`、`wdk-driver`、`ultrazip` 分支分别验收。
+- 本验收只针对 `main` 分支上的 ESO 1.0 源码树。ESO 2.0、冻结的 WDK 驱动参考与 UltraZip 在 `v2`、`wdk-driver`、`ultrazip` 分支分别验收。公开的 `v2-driver` 分支仅为文档分支，不包含驱动构建。
 - 图形界面交互、WinFsp 安装与真实挂载依赖宿主配置；单元测试未覆盖的部分以手工检查为准。

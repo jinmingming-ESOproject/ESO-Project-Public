@@ -46,5 +46,5 @@ Coverage summary: read/write key roles and wrong-key rejection, UiSpec manifest 
 
 ## Notes
 
-- Validation covers the ESO 1.0 source tree on the `main` branch only. ESO 2.0, the two driver packages, and UltraZip are validated separately on the `v2`, `v2-driver`, `wdk-driver`, and `ultrazip` branches.
+- Validation covers the ESO 1.0 source tree on the `main` branch only. ESO 2.0, the frozen WDK driver reference, and UltraZip are validated separately on the `v2`, `wdk-driver`, and `ultrazip` branches. The public `v2-driver` branch is documentation-only and contains no driver build.
 - GUI interaction, WinFsp installation, and real disk-mount operations depend on the host configuration and are listed as manual checks where not covered by unit tests.
