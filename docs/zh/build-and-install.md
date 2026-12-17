@@ -8,7 +8,7 @@
 | --- | --- |
 | 操作系统 | Windows 10/11 x64 |
 | .NET | .NET SDK 9（`net9.0`、`net9.0-windows`） |
-| 驱动构建 | ESO 2.0 本体不需要；独立驱动源码与构建脚本位于 `v2-driver` 分支 |
+| 驱动构建 | ESO 2.0 本体不需要；公开的 `v2-driver` 分支只包含文档，驱动源码与构建脚本另行分发 |
 | 安装包 | Inno Setup 6（`ISCC.exe`） |
 | 运行时附加 | WinFsp 2.x MSI，`qemu-img.exe` 位于 `installer\redist\qemu` |
 
@@ -36,7 +36,7 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 > **WDK 状态：已冻结（非弃置）。** 历史 WDK/EsoDisk 驱动为冻结快照（不再更新，并非弃置），已从本分支移除，冻结保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。ESO 2.0 不需要 WDK 工具链。
 
-`EsoXtsDisk` WDM 内核总线驱动的源码、Visual Studio 工程、架构说明与 `build-driver.ps1` 位于 **`v2-driver`** 分支。ESO 2.0 使用未签名二进制包（`EsoXtsDisk.sys` + `EsoXtsDisk.inf`），该包**不存放于本分支**。如需构建支持启用驱动的安装包，请从 `v2-driver` 构建（或使用发布包），再把这两个文件放到 `driver\xts\unsigned\`。`install-xts-driver.ps1` 会在本机签名并安装它们，详见 `driver\xts\README.md`。
+公开的 **`v2-driver`** 分支只包含脱敏架构文档；驱动源码、Visual Studio 工程与 `build-driver.ps1` 另行分发。ESO 2.0 使用未签名二进制包（`EsoXtsDisk.sys` + `EsoXtsDisk.inf`），该包**不存放于本分支**。如需构建支持启用驱动的安装包，请使用发布包（或从另行分发的驱动源码构建），再把这两个文件放到 `driver\xts\unsigned\`。`install-xts-driver.ps1` 会在本机签名并安装它们，详见 `driver\xts\README.md`。
 ## 4. 构建统一版安装包
 
 1. 将 `qemu-img.exe` 及所需 DLL 放到 `installer\redist\qemu`，将 `WinFsp-2.1.25156.msi` 与 `README-WinFsp.md` 放到 `installer\redist`。如希望安装包支持启用驱动，把未签名 `EsoXtsDisk.sys` 与 `EsoXtsDisk.inf` 放到 `driver\xts\unsigned`。

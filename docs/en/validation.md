@@ -11,7 +11,7 @@
 | Guest OS | Windows 10 x64 |
 | Target frameworks | `net9.0`, `net9.0-windows` |
 | SDK used for reproduction | .NET SDK 10.0.101 |
-| Kernel driver | `EsoXtsDisk` WDM kernel bus driver (source/build on `v2-driver`), test-signed locally when enabled |
+| Kernel driver | `EsoXtsDisk` WDM kernel bus driver (documentation on public `v2-driver`; implementation distributed separately), test-signed locally when enabled |
 | QCOW2 tool | `qemu-img.exe`, passed through `ESO_QEMU_IMG` for tests |
 
 ## Release build
@@ -55,4 +55,4 @@ Coverage summary: classic key roles, ISO/VHD/VHDX payloads and host protocol (`E
 
 - Kernel driver verification requires a disposable test VM with test signing enabled. Do not install a self-signed kernel driver on production machines.
 - GUI automation is limited to layout/XAML and helper tests; interactive dialogs, UAC prompts, disk management, and real reboot flows are manual checks.
-- Validation covers the ESO 2.0 source tree on the `v2` branch only; classic 1.0, UltraZip, and the two driver packages are validated separately on the `main`, `ultrazip`, `v2-driver`, and `wdk-driver` branches.
+- Validation covers the ESO 2.0 source tree on the `v2` branch only; classic 1.0, UltraZip, and the frozen WDK driver reference are validated separately on the `main`, `ultrazip`, and `wdk-driver` branches. The public `v2-driver` branch is documentation-only and contains no driver build.

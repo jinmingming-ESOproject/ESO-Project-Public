@@ -8,7 +8,7 @@
 | --- | --- |
 | OS | Windows 10/11 x64 |
 | .NET | .NET SDK 9 (`net9.0`, `net9.0-windows`) |
-| Driver build | Not required for ESO 2.0; the standalone driver source and build script are on the `v2-driver` branch |
+| Driver build | Not required for ESO 2.0; the public `v2-driver` branch contains documentation only, and driver source/build scripts are distributed separately |
 | Installer | Inno Setup 6 (`ISCC.exe`) |
 | Runtime extras | WinFsp 2.x MSI, `qemu-img.exe` under `installer\redist\qemu` |
 
@@ -36,7 +36,7 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 > **WDK status: frozen (not deprecated).** The historical WDK/EsoDisk driver is a frozen snapshot (no further updates, not deprecated). It has been moved out of this branch and is kept frozen on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. ESO 2.0 does not require a WDK toolchain.
 
-The `EsoXtsDisk` WDM kernel bus driver source, Visual Studio project, architecture notes, and `build-driver.ps1` are maintained on the **`v2-driver`** branch. ESO 2.0 consumes the unsigned binary package (`EsoXtsDisk.sys` + `EsoXtsDisk.inf`), which is **not stored on this branch**. To build an installer that supports driver enablement, build the package from `v2-driver` (or use a release package) and place those two files under `driver\xts\unsigned\`. The `install-xts-driver.ps1` script signs and installs them locally; see `driver\xts\README.md`.
+The public **`v2-driver`** branch contains redacted architecture documentation only; driver source, the Visual Studio project, and `build-driver.ps1` are distributed separately. ESO 2.0 consumes the unsigned binary package (`EsoXtsDisk.sys` + `EsoXtsDisk.inf`), which is **not stored on this branch**. To build an installer that supports driver enablement, use a release package (or build from the separately distributed driver source) and place those two files under `driver\xts\unsigned\`. The `install-xts-driver.ps1` script signs and installs them locally; see `driver\xts\README.md`.
 ## 4. Build the unified package
 
 1. Place `qemu-img.exe` and its DLLs under `installer\redist\qemu`, and `WinFsp-2.1.25156.msi` plus `README-WinFsp.md` under `installer\redist`. If driver enablement is wanted in the package, place the unsigned `EsoXtsDisk.sys` and `EsoXtsDisk.inf` under `driver\xts\unsigned`.

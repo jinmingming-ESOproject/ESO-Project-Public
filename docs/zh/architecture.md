@@ -18,7 +18,7 @@ ESO 2.0 是 ESO Studio 的当前演进版本。它在经典 `.eso` 容器之上�
 | `Eso.Host` | 嵌入经典容器前缀的本地宿主可执行文件 |
 | `Eso.Cli` | 命令行 create/info/verify/extract/decrypt |
 | `Eso.Studio` | WPF 图形客户端、XTS 块设备层、挂载、本地 API、导出、授权界面 |
-| `driver` | `EsoXtsDisk` 安装脚本与包布局；驱动源码/构建位于 `v2-driver`；冻结的旧 WDK/EsoDisk 参考位于 `wdk-driver` |
+| `driver` | `EsoXtsDisk` 安装脚本与包布局；公开的 `v2-driver` 分支只包含脱敏文档；冻结的旧 WDK/EsoDisk 参考位于 `wdk-driver` |
 | `installer` | Inno Setup 统一版与专用版安装脚本 |
 | `tools` | 发布构建、文件关联、常驻挂载脚本 |
 
@@ -76,7 +76,7 @@ payloadEnd  32 字节 EsoFooter 定位器（魔数 "ESOFTR01"）
 - L1–L4 读保护的授权查询/响应队列
 - 状态查询：magic 有效、已附加、密钥已设置、等待 detach
 
-驱动在内核态完成真实 XTS 扇区 I/O 并执行保护策略；弹窗、白名单与用户决策由 Studio 管理。驱动源码、Visual Studio 工程与构建脚本位于 `v2-driver` 分支；本分支使用放到 `driver\xts\unsigned\` 下的未签名包。驱动未经微软或公共 CA 签名，安装依赖本机自签证书与测试签名，会降低系统信任边界。仅建议在测试机或虚拟机使用。
+驱动在内核态完成真实 XTS 扇区 I/O 并执行保护策略；弹窗、白名单与用户决策由 Studio 管理。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码、Visual Studio 工程与构建脚本另行分发；本分支使用放到 `driver\xts\unsigned\` 下的未签名包。驱动未经微软或公共 CA 签名，安装依赖本机自签证书与测试签名，会降低系统信任边界。仅建议在测试机或虚拟机使用。
 
 ## 5. Studio 子系统
 

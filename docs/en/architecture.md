@@ -18,7 +18,7 @@ ESO 2.0 is the current evolution of ESO Studio. It keeps the classic `.eso` cont
 | `Eso.Host` | Local host executable embedded as the classic container prefix |
 | `Eso.Cli` | Command-line create/info/verify/extract/decrypt |
 | `Eso.Studio` | WPF graphical client, XTS block device layer, mounts, local API, export, authorization UI |
-| `driver` | `EsoXtsDisk` install script and package layout; driver source/build live on `v2-driver`; the frozen legacy WDK/EsoDisk reference is on `wdk-driver` |
+| `driver` | `EsoXtsDisk` install script and package layout; the public `v2-driver` branch contains redacted documentation only; the frozen legacy WDK/EsoDisk reference is on `wdk-driver` |
 | `installer` | Inno Setup scripts for unified and specialized editions |
 | `tools` | Release build, file association, and persistent-mount scripts |
 
@@ -76,7 +76,7 @@ An `.esokey` file is a password-protected envelope containing the DEK (32 bytes)
 - authorization query/response queue for L1–L4 read protection
 - state query: magic valid, attached, key set, detach pending
 
-The driver performs real XTS sector I/O in kernel mode and enforces protection policy; Studio manages dialogs, whitelists, and user decisions. The driver source, Visual Studio project, and build script are maintained on the `v2-driver` branch; this branch consumes the unsigned package placed under `driver\xts\unsigned\`. The driver is not Microsoft- or public-CA-signed; installation uses a locally generated self-signed certificate and test signing, which lowers system trust boundaries. Use only on test machines or VMs.
+The driver performs real XTS sector I/O in kernel mode and enforces protection policy; Studio manages dialogs, whitelists, and user decisions. The public `v2-driver` branch contains redacted documentation only; driver source, the Visual Studio project, and build script are distributed separately. This branch consumes the unsigned package placed under `driver\xts\unsigned\`. The driver is not Microsoft- or public-CA-signed; installation uses a locally generated self-signed certificate and test signing, which lowers system trust boundaries. Use only on test machines or VMs.
 
 ## 5. Studio subsystems
 

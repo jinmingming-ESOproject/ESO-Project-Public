@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Branch:** `v2` is branched from `main` (ESO 1.0) and keeps ESO 2.0 at the repository root. Its two driver branches are `v2-driver` (`EsoXtsDisk`) and `wdk-driver` (frozen legacy `EsoDisk` reference).
+> **Branch:** `v2` is branched from `main` (ESO 1.0) and keeps ESO 2.0 at the repository root. Its two driver branches are `v2-driver` (public documentation-only branch for `EsoXtsDisk`) and `wdk-driver` (frozen legacy `EsoDisk` reference).
 
 ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the ESO encrypted container system. It keeps the classic `.eso` container and adds the ESOX disk family, Windows kernel disk driver integration, key envelopes, driverless export, and logon-time persistent mounts.
 
@@ -13,10 +13,10 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 | `main` (default) | **ESO 1.0** classic `.eso` container |
 | `ultrazip` | **UltraZip** entertainment project, branched from `main` |
 | `v2` | **ESO 2.0** optimized edition (this branch), branched from `main` |
-| `v2-driver` | **EsoXtsDisk** driver source and build package, branched from `v2` |
+| `v2-driver` | **EsoXtsDisk** public documentation branch (Markdown only), branched from `v2` |
 | `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (frozen, not deprecated) |
 
-> **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver is a frozen snapshot: no further updates are made, but it is not deprecated. It has been removed from this branch and is kept as a frozen reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained driver package is on `v2-driver`.
+> **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver is a frozen snapshot: no further updates are made, but it is not deprecated. It has been removed from this branch and is kept as a frozen reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained `EsoXtsDisk` driver is documented on the public `v2-driver` branch and distributed separately.
 
 ## Directory layout
 
@@ -30,7 +30,7 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 | `src/Eso.Host` | Local host executable embedded in classic `.eso` files |
 | `src/Eso.Cli` | Classic container command-line tool |
 | `src/Eso.Studio` | WPF Studio client, XTS block devices, EsoXtsDisk client, exports, local API |
-| `driver/` | `EsoXtsDisk` installer script and package layout; driver source/build scripts are on `v2-driver` (unsigned binaries are not stored in this branch) |
+| `driver/` | `EsoXtsDisk` installer script and package layout; the public `v2-driver` branch contains redacted documentation only (unsigned binaries are not stored in this branch) |
 | `installer/` | Inno Setup scripts for unified and specialized editions |
 | `tools/` | Build, file association and persistent-mount scripts |
 | `tests/` | `Eso.Tests` (18 tests) and `Eso.Studio.Tests` (26 tests) |
@@ -39,7 +39,7 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 ## What 2.0 adds over 1.0
 
 - **ESOX disks:** raw XTS block containers — ESO2 (`.eso2`, 32-bit LBA) and ESO3 (`.eso3`, 64-bit LBA), associated as `.esox`. They are sparse, thin-provisioned, and decrypted by `XtsBlockDevice` / `Eso3BlockDevice` or the kernel driver.
-- **`EsoXtsDisk` driver integration:** WDM kernel bus driver exposing attached containers as SCSI disks, with L1–L4 read protection and an authorization queue answered by Studio. Its source and build script live on `v2-driver`; the unsigned package is supplied separately under `driver\xts\unsigned` for installation.
+- **`EsoXtsDisk` driver integration:** WDM kernel bus driver exposing attached containers as SCSI disks, with L1–L4 read protection and an authorization queue answered by Studio. The public `v2-driver` branch contains redacted documentation only; driver source and build scripts are distributed separately. The unsigned package is supplied separately under `driver\xts\unsigned` for installation.
 - **`.esokey`:** password-protected key envelopes (file or QR code) carrying the DEK and key ID.
 - **Driverless export:** user-mode read-only decryption to VHD, VHDX, sparse IMG, or QCOW2 with `.meta.json` sidecar.
 - **Persistent mounts:** DPAPI-protected per-user entries restored by an AtLogOn task (`Eso.Studio.exe --persist-mount`).

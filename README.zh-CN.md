@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-> **分支：** `v2` 从 `main`（ESO 1.0）分出，并将 ESO 2.0 放在仓库根目录。两个驱动分支为 `v2-driver`（`EsoXtsDisk`）与 `wdk-driver`（冻结的旧版 `EsoDisk` 参考）。
+> **分支：** `v2` 从 `main`（ESO 1.0）分出，并将 ESO 2.0 放在仓库根目录。两个驱动分支为 `v2-driver`（`EsoXtsDisk` 公开纯文档分支）与 `wdk-driver`（冻结的旧版 `EsoDisk` 参考）。
 
 ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码版本。它保留经典 `.eso` 容器，并新增 ESOX 磁盘家族、Windows 内核磁盘驱动接入、密钥信封、无驱动导出与登录后常驻挂载。
 
@@ -13,10 +13,10 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 | `main`（默认） | **ESO 1.0** 经典 `.eso` 容器 |
 | `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
 | `v2` | **ESO 2.0** 优化版（本分支），从 `main` 分出 |
-| `v2-driver` | **EsoXtsDisk** 驱动源码与构建包，从 `v2` 分出 |
+| `v2-driver` | **EsoXtsDisk** 公开纯文档分支（仅 Markdown），从 `v2` 分出 |
 | `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（冻结，非弃置） |
 
-> **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动为冻结快照：不再更新，但并未弃置；它已从本分支移除，作为冻结参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的驱动包位于 `v2-driver` 分支。
+> **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动为冻结快照：不再更新，但并未弃置；它已从本分支移除，作为冻结参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的 `EsoXtsDisk` 驱动文档位于公开的 `v2-driver` 分支，驱动实现另行分发。
 
 ## 目录说明
 
@@ -30,7 +30,7 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 | `src/Eso.Host` | 嵌入经典 `.eso` 文件的本地宿主可执行程序 |
 | `src/Eso.Cli` | 经典容器命令行工具 |
 | `src/Eso.Studio` | WPF Studio 客户端、XTS 块设备、EsoXtsDisk 客户端、导出与本地 API |
-| `driver/` | `EsoXtsDisk` 安装脚本与包布局；驱动源码/构建脚本在 `v2-driver` 分支（本分支不保存未签名二进制） |
+| `driver/` | `EsoXtsDisk` 安装脚本与包布局；公开的 `v2-driver` 分支只包含脱敏文档（本分支不保存未签名二进制） |
 | `installer/` | 统一版与专用版的 Inno Setup 脚本 |
 | `tools/` | 构建、文件关联与常驻挂载脚本 |
 | `tests/` | `Eso.Tests`（18 项）与 `Eso.Studio.Tests`（26 项） |
@@ -39,7 +39,7 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 ## 2.0 相对于 1.0 新增
 
 - **ESOX 磁盘：** 裸 XTS 块容器 — ESO2（`.eso2`，32 位 LBA）与 ESO3（`.eso3`，64 位 LBA），统一使用关联扩展名 `.esox`；支持稀疏与精简分配，由 `XtsBlockDevice` / `Eso3BlockDevice` 或内核驱动解密。
-- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，将附加容器暴露为 SCSI 磁盘，支持 L1–L4 读保护及由 Studio 应答的授权队列。源码与构建脚本位于 `v2-driver`；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。
+- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，将附加容器暴露为 SCSI 磁盘，支持 L1–L4 读保护及由 Studio 应答的授权队列。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码与构建脚本另行分发；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。
 - **`.esokey`：** 受密码保护的密钥信封（文件或二维码），携带 DEK 与 key ID。
 - **无驱动导出：** 用户态只读解密为 VHD、VHDX、稀疏 IMG 或 QCOW2，并附 `.meta.json` 边车文件。
 - **常驻挂载：** DPAPI 保护的每用户条目，由登录任务（`Eso.Studio.exe --persist-mount`）恢复。

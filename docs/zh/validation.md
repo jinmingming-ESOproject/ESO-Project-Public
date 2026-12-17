@@ -11,7 +11,7 @@
 | 客户机系统 | Windows 10 x64 |
 | 目标框架 | `net9.0`、`net9.0-windows` |
 | 复现构建使用的 SDK | .NET SDK 10.0.101 |
-| 内核驱动 | `EsoXtsDisk` WDM 内核总线驱动（源码/构建在 `v2-driver`），启用时在本机测试签名 |
+| 内核驱动 | `EsoXtsDisk` WDM 内核总线驱动（公开 `v2-driver` 分支仅含文档，实现另行分发），启用时在本机测试签名 |
 | QCOW2 工具 | `qemu-img.exe`，测试时通过 `ESO_QEMU_IMG` 指定 |
 
 ## Release 构建
@@ -55,4 +55,4 @@ dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 
 - 内核驱动验收需要开启测试签名的一次性测试虚拟机；不要在主力生产机上安装自签名内核驱动。
 - 界面自动化仅覆盖布局/XAML 与辅助测试；交互对话框、UAC 提示、磁盘管理和真实重启流程为手工检查。
-- 本验收只覆盖 `v2` 分支上的 ESO 2.0 源码树；经典 1.0、UltraZip 与两个驱动包在 `main`、`ultrazip`、`v2-driver`、`wdk-driver` 分支分别验收。
+- 本验收只覆盖 `v2` 分支上的 ESO 2.0 源码树；经典 1.0、UltraZip 与冻结的 WDK 驱动参考在 `main`、`ultrazip`、`wdk-driver` 分支分别验收。公开的 `v2-driver` 分支仅为文档分支，不包含驱动构建。
