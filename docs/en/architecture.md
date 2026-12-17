@@ -1,95 +1,45 @@
-# Architecture and Formats
+# EsoDisk Architecture — Frozen Initial WDK Driver
 
-**English** | [简体中文](../zh/architecture.md)
+This document describes the frozen initial WDK driver `EsoDisk` on the `wdk-driver` branch. The branch is branched from `v2` (ESO 2.0), which is branched from `main` (ESO 1.0). ESO 2.0's maintained driver is `EsoXtsDisk` on `v2-driver`; this branch is a historical reference only.
 
-## 1. Scope
+## 1. Status and freeze policy
 
-ESO 2.0 is the current evolution of ESO Studio. It keeps the classic `.eso` container and adds the ESOX family — raw XTS block containers (`.eso2` and `.eso3`, collectively referred to by the associated `.esox` extension), the `EsoXtsDisk` Windows kernel disk driver, `.esokey` key files, driverless export, and persistent login-time mounting.
+- **Deprecated / unsupported / frozen.** No feature work, bug fixes, or compatibility updates are accepted here.
+- **No container access role.** Neither ESO 1.0 nor ESO 2.0 uses `EsoDisk` for normal container access. Classic `.eso` containers are read in user mode or through the copied host executable; ESO 2.0 raw containers use `EsoXtsDisk` on `v2-driver`.
+- **No encryption.** `EsoDisk` is a plaintext filter/passthrough skeleton, not an XTS or AES implementation.
 
-## 2. Solutions and projects
+## 2. Device objects and I/O path
 
-| Project | Responsibility |
+| Object | Role |
 | --- | --- |
-| `Eso.Core` | Classic ESO header/footer, key derivation, AES-256-GCM chunk encryption, container read/write, VFS index, random-access volume |
-| `Eso.Protocol` | Host handshake, encrypted frames, request/response DTOs |
-| `Eso.Payload.Iso` | ISO image generation and read/write layer |
-| `Eso.Payload.Vhd` | Dynamic VHD/VHDX handling |
-| `Eso.Runtime` | Host process launch, runtime copy, session lifecycle |
-| `Eso.Host` | Local host executable embedded as the classic container prefix |
-| `Eso.Cli` | Command-line create/info/verify/extract/decrypt |
-| `Eso.Studio` | WPF graphical client, XTS block device layer, mounts, local API, export, authorization UI |
-| `driver` | `EsoXtsDisk` install script and package layout; driver source/build live on `v2-driver`; the frozen legacy WDK/EsoDisk reference is on `wdk-driver` |
-| `installer` | Inno Setup scripts for unified and specialized editions |
-| `tools` | Release build, file association, and persistent-mount scripts |
+| Control device `\Device\EsoDiskCtl` (`\\.\EsoDiskCtl` from user mode) | Receives attach/detach/query IOCTLs |
+| Filter device objects | Attach above a target volume device and observe its I/O |
+| Target volume | Opened by path supplied in `ESO_ATTACH_REQUEST` |
 
-## 3. Container families
+On attach, the driver opens the target volume device, creates a filter device, attaches it to the target stack, and records the attachment state in the control device extension. Read and write IRPs passing through the filter are counted (counts and byte totals) and forwarded to the lower device. When the attach flags include `ESO_ATTACH_FLAG_READ_ONLY` (`0x1`), write IRPs complete with `STATUS_ACCESS_DENIED`. No data is transformed.
 
-| Family | Extension | Disguise / host | Read path | Write path |
-| --- | --- | --- | --- | --- |
-| Classic ESO | `.eso` | PE host prefix + encrypted overlay | Host protocol or `EsoRandomAccessVolume` | Studio / CLI repack and atomic save |
-| ESO2 | `.eso2` | Raw XTS block file, 32-bit LBA | `XtsBlockDevice` or `EsoXtsDisk` | `XtsBlockDevice` / driver |
-| ESO3 | `.eso3` | Raw XTS block file, 64-bit LBA | `Eso3BlockDevice` or `EsoXtsDisk` | `Eso3BlockDevice` / driver |
+`IRP_MJ_DEVICE_CONTROL` on the control device handles three commands:
 
-`.esox` is the associated extension name for the ESOX disk family; the actual container header identifies whether the layout is ESO2 or ESO3. `.eso2` and `.eso3` are raw encrypted block containers without a VHD, VHDX, or ISO payload inside.
+| IOCTL | Value | Purpose |
+| --- | --- | --- |
+| `IOCTL_ESO_ATTACH` | `0x0007E000` | Attach the filter to the volume path in `ESO_ATTACH_REQUEST` |
+| `IOCTL_ESO_DETACH` | `0x0007E004` | Detach the filter and clear attachment state |
+| `IOCTL_ESO_QUERY` | `0x00076008` | Return the `ESO_STATUS` structure (state, counters, last status, path) |
 
-### 3.1 Classic `.eso` layout
+## 3. Installation model
 
-```text
-0           Complete executable host PE (Eso.Host.exe)
-imageEnd    End of PE image
-+64 KiB     Aligned zero-filled reserved area
-payload    320-byte EsoHeader (magic "ESO1", chunk table metadata,
-            salts, wrapped DEK slots, HMAC verifiers, flags)
-           Chunk table (16 bytes per chunk) and aligned data area
-           AES-256-GCM encrypted chunks (64 KiB default)
-payloadEnd 32-byte EsoFooter locator (magic "ESOFTR01")
-optional    Plaintext UiSpec manifest (JSON, <= 64 KiB)
-```
+- `build-driver.ps1` uses MSBuild with `PlatformToolset=WindowsKernelModeDriver10.0` and `WindowsTargetPlatformVersion=10.0.26100.0`, then runs `inf2cat` and `signtool` with a locally created test certificate. Outputs go to `out\` and `dist\` (both ignored by git).
+- `install-driver.ps1` imports the test certificate into `LocalMachine\Root` and `LocalMachine\TrustedPublisher`, copies the signed `EsoDisk.sys` to `System32\drivers`, and registers a boot-start kernel service `EsoDisk`. The INF is a non-PnP legacy service INF.
+- Test signing must be enabled and Secure Boot disabled. Use only a disposable test VM; a bad boot-start driver can cause a blue screen or boot failure.
 
-Key derivation and verifier logic follow the ESO 1.0 classic design: PBKDF2-SHA256 over a normalized passphrase, independently wrapped copies of the same 32-byte DEK for read, write, and optional recovery roles, and HMAC-based key verification. Chunk nonces combine an 8-byte nonce base with the chunk index; associated data binds chunk index and plaintext length.
+The branch-root layout means helper paths resolve inside this branch (`.tmp\driver-signing`, `out\`, `dist\`) rather than the parent repository.
 
-### 3.2 ESO2 (`.eso2`)
+## 4. Freeze and validation
 
-- 32-bit LBA; practical logical capacity up to 2 TiB.
-- 128-byte header beginning with ASCII `ESO2`, version field `2`.
-- Header records sector size, flags, Volume ID, key check, BAT entry count, block size, and first data offset.
-- Flag bit 0 marks XTS block payload; flag bit 1 marks a dynamic block-allocation table (thin provisioned). BAT entries are 4-byte physical block numbers, 0 means unallocated.
-- Fixed-layout ESO2 has no BAT; dynamic ESO2 allocates 1 MiB data blocks on demand and creates a sparse file.
+- **Validation environment (original frozen baseline):** VMware Workstation 17.5.1 (virtual hardware version 21), guest Windows 10 x64.
+- This frozen branch is not rebuilt or revalidated in the current pass. The original build chain requires Visual Studio 2022 and WDK 10.0.26100.x; runtime checks are manual test-signing VM checks only.
+- There is no automated CI for driver runtime behavior.
 
-### 3.3 ESO3 (`.eso3`)
+## 5. License
 
-- 64-bit LBA, larger capacity range, 4096-byte default logical sectors (512/4096 supported by tooling where applicable).
-- Header begins with ASCII `ESO3`; supports thin provisioning, dynamically allocated blocks (default 1 MiB), block allocation table, and key check bound to Volume ID.
-- Data blocks are encrypted with AES-XTS using a key derived from the DEK and Volume ID (`XtsKey.DeriveXtsKeyV3` for ESO3; `DeriveXtsKey` for ESO2).
-- Unallocated blocks read as zeros and are not stored; all writes go through `Eso3BlockDevice` or the driver.
-
-### 3.4 `.esokey` key envelope
-
-An `.esokey` file is a password-protected envelope containing the DEK (32 bytes) and a key ID. It can be exported with a QR code and imported by file or QR image. The envelope password is independent of the container; wrong passwords or keys fail validation against the container key check.
-
-## 4. `EsoXtsDisk` driver
-
-`EsoXtsDisk` is a WDM bus driver that exposes attached ESO2/ESO3 containers as SCSI child disks under the root bus (`ROOT\SYSTEM\0001`). Studio communicates through `\\.\EsoXtsDisk` IOCTLs:
-
-- attach/detach by container path and DEK, format, read-only flag, and slot
-- protection level and policy configuration
-- authorization query/response queue for L1–L4 read protection
-- state query: magic valid, attached, key set, detach pending
-
-The driver performs real XTS sector I/O in kernel mode and enforces protection policy; Studio manages dialogs, whitelists, and user decisions. The driver source, Visual Studio project, and build script are maintained on the `v2-driver` branch; this branch consumes the unsigned package placed under `driver\xts\unsigned\`. The driver is not Microsoft- or public-CA-signed; installation uses a locally generated self-signed certificate and test signing, which lowers system trust boundaries. Use only on test machines or VMs.
-
-## 5. Studio subsystems
-
-- **Mounts:** WinFsp virtual folder for classic `.eso`; `EsoXtsDisk` disk attachment for ESO2/ESO3; COW directory overlay.
-- **Authorization:** `AuthCoordinator`, `AuthPolicyStore`, `EsoAuthService` manage white lists and allow/deny decisions for protected reads.
-- **Driverless export:** user-mode decryption of ESO2/ESO3 sectors to VHD/VHDX/IMG/QCOW2 without loading the kernel driver.
-- **Persistent mounts:** DPAPI-protected entries plus a per-user AtLogOn task run `Eso.Studio.exe --persist-mount` headlessly.
-- **Localization:** Chinese and English UI text; installer registers `.eso`, `.eso2`, `.eso3`, `.esox`, `.esokey` associations.
-
-## 6. Trust boundaries
-
-- Container cryptography protects data at rest; keys exist in process memory while unlocked.
-- Read/write/recovery roles for classic containers are software-enforced over one shared DEK.
-- ESO2/ESO3 mounting moves decryption into the kernel driver; the driver has full kernel privilege.
-- The local host protocol is protected by TLS pinning, ECDH, and AES-GCM frames, but any process with the container key can read the data.
-- A container with a `mode=host` UI manifest can render host-defined fields inside the trusted unlock window; treat untrusted containers with caution.
+`EsoDisk/**`, `build-driver.ps1`, and `install-driver.ps1` are licensed under GPL-3.0-only. Documentation under `docs/**` and the README files are MIT. See [LICENSING.md](../../LICENSING.md).

@@ -1,88 +1,71 @@
-# ESO 2.0 — 优化版
+# EsoDisk — 冻结的初始 WDK 驱动（历史参考）
 
 [English](README.md) | **简体中文**
 
-> **分支：** `v2` 从 `main`（ESO 1.0）分出，并将 ESO 2.0 放在仓库根目录。两个驱动分支为 `v2-driver`（`EsoXtsDisk`）与 `wdk-driver`（冻结的旧版 `EsoDisk` 参考）。
+> **已弃置并冻结。** `EsoDisk` 是早期 ESO 工作留下的初始 WDK 内核驱动，已弃置、不再支持并冻结：本分支不进行功能开发或兼容性修复，仅作为历史参考保留，ESO 1.0 与 ESO 2.0 的常规容器访问均不使用它。
 
-ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码版本。它保留经典 `.eso` 容器，并新增 ESOX 磁盘家族、Windows 内核磁盘驱动接入、密钥信封、无驱动导出与登录后常驻挂载。
+**分支关系**
 
-## 分支布局
-
-| 分支 | 作用 |
-| --- | --- |
-| `main`（默认） | **ESO 1.0** 经典 `.eso` 容器 |
-| `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
-| `v2` | **ESO 2.0** 优化版（本分支），从 `main` 分出 |
-| `v2-driver` | **EsoXtsDisk** 驱动源码与构建包，从 `v2` 分出 |
-| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（已弃置） |
-
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；它已从本分支移除，作为冻结的历史参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的驱动包位于 `v2-driver` 分支。
-
-## 目录说明
-
-| 路径 | 内容 |
-| --- | --- |
-| `src/Eso.Core` | 经典 ESO 格式、密钥角色、AES-256-GCM 分块、VFS 索引、随机访问卷 |
-| `src/Eso.Protocol` | 宿主/客户端 TLS + ECDH 握手与 AES-GCM 帧 |
-| `src/Eso.Payload.Iso` | ISO9660 + Joliet 载荷支持 |
-| `src/Eso.Payload.Vhd` | 动态 VHD/VHDX 载荷支持 |
-| `src/Eso.Runtime` | 宿主会话启动与可执行前缀运行时复制 |
-| `src/Eso.Host` | 嵌入经典 `.eso` 文件的本地宿主可执行程序 |
-| `src/Eso.Cli` | 经典容器命令行工具 |
-| `src/Eso.Studio` | WPF Studio 客户端、XTS 块设备、EsoXtsDisk 客户端、导出与本地 API |
-| `driver/` | `EsoXtsDisk` 安装脚本与包布局；驱动源码/构建脚本在 `v2-driver` 分支（本分支不保存未签名二进制） |
-| `installer/` | 统一版与专用版的 Inno Setup 脚本 |
-| `tools/` | 构建、文件关联与常驻挂载脚本 |
-| `tests/` | `Eso.Tests`（18 项）与 `Eso.Studio.Tests`（26 项） |
-| `docs/en`、`docs/zh` | 双语技术文档 |
-
-## 2.0 相对于 1.0 新增
-
-- **ESOX 磁盘：** 裸 XTS 块容器 — ESO2（`.eso2`，32 位 LBA）与 ESO3（`.eso3`，64 位 LBA），统一使用关联扩展名 `.esox`；支持稀疏与精简分配，由 `XtsBlockDevice` / `Eso3BlockDevice` 或内核驱动解密。
-- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，将附加容器暴露为 SCSI 磁盘，支持 L1–L4 读保护及由 Studio 应答的授权队列。源码与构建脚本位于 `v2-driver`；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。
-- **`.esokey`：** 受密码保护的密钥信封（文件或二维码），携带 DEK 与 key ID。
-- **无驱动导出：** 用户态只读解密为 VHD、VHDX、稀疏 IMG 或 QCOW2，并附 `.meta.json` 边车文件。
-- **常驻挂载：** DPAPI 保护的每用户条目，由登录任务（`Eso.Studio.exe --persist-mount`）恢复。
-- **宿主前缀启动优化：** `EsoSessionHost` 只把可执行宿主前缀复制到每会话运行时目录，并通过 `--eso` 传入原 `.eso`；4.86 GB 级数据文件按偏移作为普通数据读取，保存时可原子替换，Windows 不会把 overlay 当作可执行映像映射。
-
-## 构建与测试
-
-环境要求：Windows 10/11 x64，.NET SDK 9。在仓库根目录执行：
-
-```powershell
-dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
-dotnet test tests\Eso.Tests\Eso.Tests.csproj -c Release --nologo
-$env:ESO_QEMU_IMG = "<qemu-img.exe 路径>"
-dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
+```text
+main (ESO 1.0)
+├── ultrazip (UltraZip 娱乐项目)
+└── v2 (ESO 2.0)
+    ├── v2-driver (EsoXtsDisk — 维护中的 WDM 驱动)
+    └── wdk-driver (本分支 — 冻结的初始 WDK EsoDisk 驱动)
 ```
 
-构建、安装包制作、驱动包放置与第三方运行时要求见 `docs/zh/build-and-install.md`。
+本分支从 `v2` 分出。ESO 2.0 在 `v2` 下有两个驱动版本分支：`v2-driver` 保存当前维护的 `EsoXtsDisk` WDM 内核总线驱动，`wdk-driver` 保存冻结的初始 WDK `EsoDisk` 参考驱动。维护中的驱动是 `v2-driver` 上的 `EsoXtsDisk`；ESO 2.0 不依赖本分支构建。
 
-## 文档
+## EsoDisk 的功能
 
-- [架构与格式](docs/zh/architecture.md)
-- [协议与密钥](docs/zh/protocol.md)
-- [构建与安装](docs/zh/build-and-install.md)
-- [用户使用说明](docs/zh/user-guide.md)
-- [验收说明](docs/zh/validation.md)
-- [统一版说明](docs/zh/unified-edition.md)
-- [许可证范围](LICENSING.md)
+- 创建控制设备 `\\.\EsoDiskCtl`，提供 `IOCTL_ESO_ATTACH`、`IOCTL_ESO_DETACH`、`IOCTL_ESO_QUERY`。
+- 作为过滤驱动附加到目标卷设备，对 `IRP_MJ_READ`/`IRP_MJ_WRITE` 计数并原样透传。
+- 带只读标志附加时，写 IRP 返回 `STATUS_ACCESS_DENIED`。
+- 不做任何加解密，只是明文透传骨架。
 
-## 验收
+设备对象、IOCTL 码与冻结策略见 [docs/zh/architecture.md](docs/zh/architecture.md)。
 
-验收环境：**VMware Workstation 17.5.1**（虚拟硬件版本 **21**），客户机系统 **Windows 10 x64**，使用 .NET SDK **10.0.101** 构建 `net9.0` / `net9.0-windows` 工程。
+## 包内容
 
-- Studio Release x64 构建：0 警告、0 错误（警告视为错误）。
-- `Eso.Tests`：18/18 通过。
-- `Eso.Studio.Tests`：配置 `ESO_QEMU_IMG` 后 26/26 通过。
-- 检查范围与手动虚拟机检查见 `docs/zh/validation.md` 和 `docs/en/validation.md`。
+| 路径 | 用途 |
+| --- | --- |
+| `EsoDisk/EsoDisk.c`、`EsoDisk/EsoDisk.h` | 驱动源码与接口 |
+| `EsoDisk/EsoDisk.inf` | 驱动安装 INF |
+| `EsoDisk/EsoDisk.vcxproj` | WDK 工程 |
+| `EsoDisk/test-driver.ps1` | 手动测试辅助脚本 |
+| `build-driver.ps1` | 构建、INF/catalog 生成与测试签名辅助脚本 |
+| `install-driver.ps1` | 驱动安装辅助脚本 |
+| `docs/en/architecture.md`、`docs/zh/architecture.md` | 双语架构说明 |
+| `LICENSING.md` | 本分支许可证范围说明 |
 
-## 安全说明
+## 构建
 
-- ESO2/ESO3 挂载依赖本机自签内核驱动，需要测试签名；这会降低系统信任度，仅适用于测试机或虚拟机。
-- 解锁期间容器密钥保存在内存中。经典容器的只读/写入角色区分基于共享 DEK 的软件约束。
-- 带 `mode=host` UI 清单的容器可在受信任解锁窗口中显示宿主定义字段；只打开可信来源的容器。
+冻结源码保留原始 WDK 构建链。需要 Visual Studio 2022 C++ 驱动工具链与 Windows SDK/WDK 10.0.26100.x。在分支根目录执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build-driver.ps1 -Configuration Release
+```
+
+输出写入 `out\x64\<Configuration>` 与 `dist\`（均被 git 忽略）。构建与签名脚本按原样提供；本冻结分支不再主动维护。
+
+## 安装与安全
+
+- 必须开启测试签名；驱动为本机测试签名，不是微软签名。
+- 仅建议在一次性测试虚拟机中安装。配置错误或未签名的内核驱动可能导致蓝屏或无法启动。
+- 阅读脚本并确认前提后，以管理员身份运行 `install-driver.ps1`。
+- 移除：将服务启动类型设为禁用，重启后删除服务与驱动文件。
+
+该骨架不是受支持的生产驱动，不提供兼容性保证。
+
+## 验收说明
+
+- 验收环境（原冻结基线）：VMware Workstation 17.5.1（虚拟硬件版本 21），客户机 Windows 10 x64。
+- 本分支为冻结参考：本轮未重新构建或重新验收，驱动也没有自动化 CI。
+- 原始 WDK 构建链使用 Visual Studio 2022 与 WDK 10.0.26100.x；运行时检查仅在开启测试签名的虚拟机中人工进行。
 
 ## 许可证
 
-通用界面、CLI、文档、工具与测试：**MIT**（`LICENSE`）。核心加密/整合算法、协议、驱动安装胶水与 XTS 代码：**GPL-3.0-only**（`LICENSE-GPL-3.0`）。逐路径范围见 `LICENSING.md`。
+- **GPL-3.0-only：** `EsoDisk/**`、`build-driver.ps1`、`install-driver.ps1`。
+- **MIT：** 文档（`README.md`、`README.zh-CN.md`、`docs/**`）及许可证参考文本。
+
+详细范围见 [LICENSING.md](LICENSING.md)。

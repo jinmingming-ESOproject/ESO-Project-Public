@@ -1,0 +1,46 @@
+; ESO Disk filter driver - test-signing INF.
+; This is a legacy (non-PnP) kernel service so it can be created with sc.exe
+; before the full Disk-class upper-filter installation lands.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=System
+ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider=%ProviderName%
+CatalogFile=EsoDisk.cat
+DriverVer=11/10/2026,1.0.0.0
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[DefaultInstall]
+CopyFiles = EsoDisk_CopyFiles
+AddService = EsoDisk, 0x00000002, EsoDisk_Service_Inst
+
+[DefaultInstall.NT]
+CopyFiles = EsoDisk_CopyFiles
+AddService = EsoDisk, 0x00000002, EsoDisk_Service_Inst
+
+[DefaultInstall.NT.Services]
+AddService = EsoDisk, 0x00000002, EsoDisk_Service_Inst
+
+[EsoDisk_Service_Inst]
+DisplayName    = %ServiceDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\EsoDisk.sys
+
+[EsoDisk_CopyFiles]
+EsoDisk.sys
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+EsoDisk.sys = 1
+
+[Strings]
+ProviderName = "ESO Studio"
+ServiceDesc  = "ESO Disk Filter Driver"
+DiskName     = "ESO Disk Driver"
