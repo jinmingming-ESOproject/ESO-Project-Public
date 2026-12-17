@@ -4,6 +4,8 @@
 
 > **Frozen (not deprecated).** `EsoDisk` is the initial WDK kernel driver from the early ESO work. This branch is a frozen snapshot: no feature work or compatibility fixes are made, but the driver is not deprecated. It is kept as a reference snapshot and is not used by ESO 1.0 or ESO 2.0 for normal container access.
 
+> **⚠️ Legacy driver / security warning:** This old WDK `EsoDisk` driver line has serious security risks and known problems: it is an incomplete plaintext passthrough prototype with no encryption/decryption, relies on local test signing instead of Microsoft signing, and can cause a blue screen or boot failure if misconfigured. **Do not install it on production machines; use it only in a recoverable test VM.**
+
 **Branch lineage**
 
 ```text

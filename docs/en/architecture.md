@@ -2,6 +2,8 @@
 
 This document describes the frozen initial WDK driver `EsoDisk` on the `wdk-driver` branch. The branch is branched from `v2` (ESO 2.0), which is branched from `main` (ESO 1.0). ESO 2.0's maintained driver is `EsoXtsDisk`, documented on the public documentation-only `v2-driver` branch; this branch is a historical reference only.
 
+> **⚠️ Legacy driver / security warning:** This old WDK `EsoDisk` driver line has serious security risks and known problems: it is an incomplete plaintext passthrough prototype with no encryption/decryption, relies on local test signing instead of Microsoft signing, and can cause a blue screen or boot failure if misconfigured. **Do not install it on production machines; use it only in a recoverable test VM.**
+
 ## 1. Status and freeze policy
 
 - **Frozen (not deprecated).** This branch is a fixed snapshot; no feature work, bug fixes, or compatibility updates are accepted while it is frozen.
