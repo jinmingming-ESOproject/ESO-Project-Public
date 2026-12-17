@@ -10,11 +10,11 @@
 main (ESO 1.0)
 ├── ultrazip (UltraZip entertainment project)
 └── v2 (ESO 2.0)
-    ├── v2-driver (EsoXtsDisk — maintained WDM driver)
+    ├── v2-driver (EsoXtsDisk — public documentation-only branch)
     └── wdk-driver (this branch — frozen initial WDK EsoDisk driver)
 ```
 
-This branch is branched from `v2`. ESO 2.0 has two driver branches under `v2`: `v2-driver` holds the current `EsoXtsDisk` WDM kernel bus driver, and `wdk-driver` holds this frozen initial WDK `EsoDisk` reference. The maintained driver is `EsoXtsDisk` on `v2-driver`; ESO 2.0 does not build with this branch.
+This branch is branched from `v2`. ESO 2.0 has two driver branches under `v2`: the public `v2-driver` branch contains redacted documentation for the maintained `EsoXtsDisk` WDM kernel bus driver (no source code is published there), and `wdk-driver` holds this frozen initial WDK `EsoDisk` reference. The maintained driver implementation is distributed separately; ESO 2.0 does not build with this branch.
 
 ## What EsoDisk does
 

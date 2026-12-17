@@ -30,6 +30,6 @@ The MIT-licensed documentation may quote or describe GPL-covered interfaces, but
 ## Notes
 
 - Combining or linking the GPL-3.0-only driver code with other code is governed by GPL-3.0. The MIT notice on documentation does not change the license of the driver code.
-- This branch is a frozen snapshot (not deprecated) of the initial WDK `EsoDisk` driver. It is not part of `v2` or `v2-driver`, and the maintained ESO 2.0 driver (`EsoXtsDisk`) is licensed separately on `v2-driver`.
+- This branch is a frozen snapshot (not deprecated) of the initial WDK `EsoDisk` driver. It is not part of `v2`; the maintained ESO 2.0 driver (`EsoXtsDisk`) is documented on the public documentation-only `v2-driver` branch and distributed separately under GPL-3.0-only.
 - Versions previously distributed under Apache-2.0 remain under Apache-2.0 for recipients of those versions; that grant cannot be revoked retroactively. This branch and future commits use GPL-3.0-only for the core driver code.
 - GPL-3.0 does not include an AGPL-style network clause. Operating the driver privately, including in a hosted service, does not by itself trigger source disclosure; distributing the driver or a modified version does.

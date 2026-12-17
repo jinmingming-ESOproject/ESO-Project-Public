@@ -1,11 +1,11 @@
 # EsoDisk Architecture — Frozen Initial WDK Driver
 
-This document describes the frozen initial WDK driver `EsoDisk` on the `wdk-driver` branch. The branch is branched from `v2` (ESO 2.0), which is branched from `main` (ESO 1.0). ESO 2.0's maintained driver is `EsoXtsDisk` on `v2-driver`; this branch is a historical reference only.
+This document describes the frozen initial WDK driver `EsoDisk` on the `wdk-driver` branch. The branch is branched from `v2` (ESO 2.0), which is branched from `main` (ESO 1.0). ESO 2.0's maintained driver is `EsoXtsDisk`, documented on the public documentation-only `v2-driver` branch; this branch is a historical reference only.
 
 ## 1. Status and freeze policy
 
 - **Frozen (not deprecated).** This branch is a fixed snapshot; no feature work, bug fixes, or compatibility updates are accepted while it is frozen.
-- **No container access role.** Neither ESO 1.0 nor ESO 2.0 uses `EsoDisk` for normal container access. Classic `.eso` containers are read in user mode or through the copied host executable; ESO 2.0 raw containers use `EsoXtsDisk` on `v2-driver`.
+- **No container access role.** Neither ESO 1.0 nor ESO 2.0 uses `EsoDisk` for normal container access. Classic `.eso` containers are read in user mode or through the copied host executable; ESO 2.0 raw containers use `EsoXtsDisk` (documented on the public documentation-only `v2-driver` branch).
 - **No encryption.** `EsoDisk` is a plaintext filter/passthrough skeleton, not an XTS or AES implementation.
 
 ## 2. Device objects and I/O path

@@ -1,11 +1,11 @@
 # EsoDisk 架构 — 冻结的初始 WDK 驱动
 
-本文档描述 `wdk-driver` 分支上冻结的初始 WDK 驱动 `EsoDisk`。该分支从 `v2`（ESO 2.0）分出，`v2` 从 `main`（ESO 1.0）分出。ESO 2.0 维护中的驱动是 `v2-driver` 上的 `EsoXtsDisk`；本分支仅作为历史参考。
+本文档描述 `wdk-driver` 分支上冻结的初始 WDK 驱动 `EsoDisk`。该分支从 `v2`（ESO 2.0）分出，`v2` 从 `main`（ESO 1.0）分出。ESO 2.0 维护中的驱动是 `EsoXtsDisk`，其脱敏文档位于公开纯文档分支 `v2-driver`；本分支仅作为历史参考。
 
 ## 1. 状态与冻结策略
 
 - **已冻结（非弃置）。** 本分支为冻结快照，不接受功能开发、缺陷修复或兼容性更新。
-- **不承担容器访问。** ESO 1.0 与 ESO 2.0 的常规容器访问均不使用 `EsoDisk`：经典 `.eso` 由用户态读取或复制宿主可执行文件访问；ESO 2.0 裸容器使用 `v2-driver` 上的 `EsoXtsDisk`。
+- **不承担容器访问。** ESO 1.0 与 ESO 2.0 的常规容器访问均不使用 `EsoDisk`：经典 `.eso` 由用户态读取或复制宿主可执行文件访问；ESO 2.0 裸容器使用 `EsoXtsDisk`（脱敏文档位于公开纯文档分支 `v2-driver`）。
 - **不做加密。** `EsoDisk` 是明文过滤/透传骨架，不是 XTS 或 AES 实现。
 
 ## 2. 设备对象与 I/O 路径

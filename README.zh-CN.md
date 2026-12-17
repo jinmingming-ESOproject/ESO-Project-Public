@@ -10,11 +10,11 @@
 main (ESO 1.0)
 ├── ultrazip (UltraZip 娱乐项目)
 └── v2 (ESO 2.0)
-    ├── v2-driver (EsoXtsDisk — 维护中的 WDM 驱动)
+    ├── v2-driver (EsoXtsDisk — 公开纯文档分支)
     └── wdk-driver (本分支 — 冻结的初始 WDK EsoDisk 驱动)
 ```
 
-本分支从 `v2` 分出。ESO 2.0 在 `v2` 下有两个驱动版本分支：`v2-driver` 保存当前维护的 `EsoXtsDisk` WDM 内核总线驱动，`wdk-driver` 保存冻结的初始 WDK `EsoDisk` 参考驱动。维护中的驱动是 `v2-driver` 上的 `EsoXtsDisk`；ESO 2.0 不依赖本分支构建。
+本分支从 `v2` 分出。ESO 2.0 在 `v2` 下有两个驱动版本分支：公开的 `v2-driver` 分支保存当前维护的 `EsoXtsDisk` WDM 内核总线驱动的脱敏文档（不发布源码），`wdk-driver` 保存冻结的初始 WDK `EsoDisk` 参考驱动。维护中的驱动实现另行分发；ESO 2.0 不依赖本分支构建。
 
 ## EsoDisk 的功能
 
