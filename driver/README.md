@@ -2,7 +2,7 @@
 
 **English** | [简体中文](#简体中文)
 
-> **Deprecated / 已弃置:** This legacy WDK driver track is deprecated and unsupported. The source is kept for historical reference only; it is not required to build or use ESO 1.0. The same frozen package is also kept on the `wdk-driver` branch (branched from `v2`).
+> **Frozen / 已冻结（非弃置）:** This legacy WDK driver is a frozen snapshot: no further updates are made, but it is not deprecated. The source is kept as a historical reference; it is not required to build or use ESO 1.0. The same frozen package is also kept on the `wdk-driver` branch (branched from `v2`).
 
 `EsoDisk` is an early WDM filter driver skeleton kept for reference. It is not used by the ESO 1.0 Studio client for normal container access: classic `.eso` files are read in user mode by `EsoRandomAccessVolume`, or through the copied host executable and local protocol. The driver exists to document the historical build/sign/load path for kernel-side sector handling.
 
@@ -41,13 +41,13 @@ Output is written under `out\x64\<Configuration>`. The script locates Visual Stu
 - Install with `install-driver.ps1` as administrator after reading the script and confirming prerequisites.
 - To remove: disable the service start type, reboot, then delete the service and driver file.
 
-This skeleton is not a supported production driver and receives no compatibility guarantees.
+This skeleton is a reference prototype and comes with no compatibility guarantees.
 
 ---
 
 ## 简体中文
 
-> **已弃置：** 旧 WDK 驱动路线已弃置且不再支持；源码仅作历史参考，构建或使用 ESO 1.0 不需要它。同一冻结包也保留在 `wdk-driver` 分支（从 `v2` 分出）。
+> **已冻结（非弃置）：** 旧 WDK 驱动为冻结快照：不再更新，但并未弃置；源码仅作历史参考，构建或使用 ESO 1.0 不需要它。同一冻结包也保留在 `wdk-driver` 分支（从 `v2` 分出）。
 
 `EsoDisk` 是早期 WDM 过滤驱动骨架，仅作历史参考。ESO 1.0 Studio 的常规容器访问不使用该驱动：经典 `.eso` 由 `EsoRandomAccessVolume` 在用户态读取，或通过复制的宿主可执行文件与本地协议访问。保留它是为了记录内核侧扇区处理的历史编译/签名/加载链。
 
@@ -75,4 +75,4 @@ powershell -ExecutionPolicy Bypass -File .\build-driver.ps1 -Configuration Relea
 - 阅读脚本并确认前提后，以管理员身份运行 `install-driver.ps1`。
 - 移除：将服务启动类型设为禁用，重启后删除服务与驱动文件。
 
-该骨架不是受支持的生产驱动，不提供兼容性保证。
+该骨架为参考原型，不提供兼容性保证。

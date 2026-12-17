@@ -14,11 +14,11 @@ ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目。`main` 
 | `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
 | `v2` | **ESO 2.0** 优化版，从 `main` 分出 |
 | `v2-driver` | **EsoXtsDisk** 驱动包，从 `v2` 分出 |
-| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（已弃置） |
+| `wdk-driver` | **EsoDisk** 冻结的初始 WDK 驱动参考包，从 `v2` 分出（冻结，非弃置） |
 
 每个分支都把各自项目放在仓库根目录。此前单分支三目录的布局保留在标签 `archive/pre-branch-split`。
 
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；其源码保留在 `driver/`，并在 `wdk-driver` 分支（从 `v2` 分出）作为冻结参考保留；构建或使用 ESO 1.0 不需要 WDK 工具链。
+> **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动为冻结快照：不再更新，但并未弃置；其源码保留在 `driver/`，并在 `wdk-driver` 分支（从 `v2` 分出）作为冻结参考保留；构建或使用 ESO 1.0 不需要 WDK 工具链。
 
 ## 包含内容
 
@@ -27,7 +27,7 @@ ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目。`main` 
 - 模块：`Eso.Core`、`Eso.Host`、`Eso.Protocol`、`Eso.Runtime`、`Eso.Payload.Iso`、`Eso.Payload.Vhd`、`Eso.Cli`，以及经典 `Eso.Studio` WPF 客户端。
 - 客户端功能：打开/新建 `.eso`、只读或写入密钥解锁、目录树、预览、导入/导出/重命名/删除、保存回 `.eso`、WinFsp 只读虚拟目录、VHD/VHDX 预览，以及本地只读 API（`EsoApiServer`）。
 - 测试：`tests/Eso.Tests`（18 项）。
-- 驱动参考：早期经典 `driver/EsoDisk` 源码与脚本（仅历史参考；已弃置，Studio 不会自动安装）。
+- 驱动参考：早期经典 `driver/EsoDisk` 源码与脚本（历史冻结快照，非弃置；Studio 不会自动安装）。
 
 ## 不包含内容
 
@@ -56,7 +56,7 @@ src/Eso.Host           `.eso` 内嵌宿主
 src/Eso.Cli            命令行工具
 src/Eso.Studio         经典 WPF 客户端（无 ESOX 入口）
 tests/Eso.Tests        经典容器、协议、索引与 VHDX 测试
-driver/                已弃置的历史 EsoDisk WDK 驱动源码与脚本
+driver/                已冻结的历史 EsoDisk WDK 驱动源码与脚本
 docs/                  中英文双语文档（en/ 与 zh/）
 branding/              应用图标
 ```

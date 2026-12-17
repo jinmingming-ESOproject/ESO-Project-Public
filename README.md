@@ -14,11 +14,11 @@ ESO is a Windows research project for self-contained encrypted disk containers. 
 | `ultrazip` | **UltraZip** entertainment project, branched from `main` |
 | `v2` | **ESO 2.0** optimized edition, branched from `main` |
 | `v2-driver` | **EsoXtsDisk** driver package, branched from `v2` |
-| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (deprecated) |
+| `wdk-driver` | **EsoDisk** frozen initial WDK driver reference package, branched from `v2` (frozen, not deprecated) |
 
 Each branch keeps its own project at the repository root. The earlier single-branch tree is preserved at tag `archive/pre-branch-split`.
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. Its source is retained under `driver/` and as a frozen reference on the `wdk-driver` branch (branched from `v2`); no WDK toolchain is required to build or use ESO 1.0.
+> **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver is a frozen snapshot: no further updates are made, but it is not deprecated. Its source is retained under `driver/` and as a frozen reference on the `wdk-driver` branch (branched from `v2`); no WDK toolchain is required to build or use ESO 1.0.
 
 ## What is included
 
@@ -27,7 +27,7 @@ Each branch keeps its own project at the repository root. The earlier single-bra
 - Modules: `Eso.Core`, `Eso.Host`, `Eso.Protocol`, `Eso.Runtime`, `Eso.Payload.Iso`, `Eso.Payload.Vhd`, `Eso.Cli`, and the classic `Eso.Studio` WPF client.
 - Classic client features: open/create `.eso`, unlock with read or write keys, folder tree, preview, import/export/rename/delete, save back to `.eso`, WinFsp read-only virtual folder, VHD/VHDX preview, and the local read-only API (`EsoApiServer`).
 - Tests: `tests/Eso.Tests` (18 tests).
-- Driver reference: early classic `driver/EsoDisk` source and scripts (historical only; deprecated, not installed automatically by Studio).
+- Driver reference: early classic `driver/EsoDisk` source and scripts (frozen historical snapshot, not deprecated; not installed automatically by Studio).
 
 ## What is not included
 
@@ -56,7 +56,7 @@ src/Eso.Host           Embedded container host
 src/Eso.Cli            Command-line tool
 src/Eso.Studio         Classic WPF client (no ESOX entry points)
 tests/Eso.Tests        Classic container, protocol, index, and VHDX tests
-driver/                Historical, deprecated EsoDisk WDK driver sources and scripts
+driver/                Frozen historical EsoDisk WDK driver sources and scripts
 docs/                  Bilingual documentation (en/ and zh/)
 branding/              Application icon
 ```

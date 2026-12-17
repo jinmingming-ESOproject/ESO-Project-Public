@@ -18,7 +18,7 @@ The following core container, protocol, and historical driver modules are licens
 | --- | --- |
 | `src/Eso.Core/**` | Classic ESO format, key derivation, AES-GCM chunk encryption, container reader/writer, VFS index |
 | `src/Eso.Protocol/**` | Host/client handshake and encrypted frames |
-| `driver/**` | Historical, deprecated kernel driver source and scripts |
+| `driver/**` | Frozen historical kernel driver source and scripts (not deprecated) |
 
 Copyright (C) 2026 ESO Project contributors.
 
@@ -60,7 +60,7 @@ Copyright (c) 2026 ESO Project contributors。
 | --- | --- |
 | `src/Eso.Core/**` | 经典 ESO 格式、密钥派生、AES-GCM 分块加密、容器读写、VFS 索引 |
 | `src/Eso.Protocol/**` | 宿主/客户端握手与加密帧 |
-| `driver/**` | 已弃置的历史内核驱动源码与脚本 |
+| `driver/**` | 已冻结的历史内核驱动源码与脚本（非弃置） |
 
 Copyright (C) 2026 ESO Project contributors。
 
