@@ -2,29 +2,23 @@
 
 **English** | [简体中文](#简体中文)
 
-This repository uses a two-license layout. Each file's license is determined by the path that contains it.
+This repository uses a two-license layout on every branch. Each file's license is determined by the path that contains it on the checked-out branch.
 
 ## MIT License (default)
 
-All files not listed under the GPL-3.0 section below are licensed under the **MIT License** (see `LICENSE`). This includes documentation, README files, build and install scripts, tools, tests, the WPF Studio user interface code, command-line entry points, payload helpers, and the UltraZip Studio GUI and CLI.
+All files not listed under the GPL-3.0 section below are licensed under the **MIT License** (see `LICENSE`). This includes documentation, README files, build and install scripts, tools, tests, the WPF Studio user interface code, command-line entry points, and payload helpers.
 
 Copyright (c) 2026 ESO Project contributors.
 
 ## GNU General Public License v3.0
 
-The following core container, protocol, driver, XTS, and packing/crypto/extraction modules are licensed under the **GNU General Public License version 3.0 only** (`GPL-3.0-only`; see `LICENSE-GPL-3.0`):
+The following core container, protocol, and historical driver modules are licensed under the **GNU General Public License version 3.0 only** (`GPL-3.0-only`; see `LICENSE-GPL-3.0`):
 
 | Path | Scope |
 | --- | --- |
-| `ESO-1.0/src/Eso.Core/**` | Classic ESO format, key derivation, AES-GCM chunk encryption, container reader/writer, VFS index |
-| `ESO-1.0/src/Eso.Protocol/**` | Host/client handshake and encrypted frames |
-| `ESO-1.0/driver/**` | Historical kernel driver source |
-| `ESO-2.0/src/Eso.Core/**` | Classic ESO format, key derivation, AES-GCM chunk encryption, container reader/writer, VFS index |
-| `ESO-2.0/src/Eso.Protocol/**` | Host/client handshake and encrypted frames |
-| `ESO-2.0/src/Eso.Studio/Xts/**` | ESO2/ESO3 raw XTS formats, AES-XTS block devices, key derivation, `.esokey` envelope and QR decoding |
-| `ESO-2.0/driver/**` | Driver integration scripts and historical kernel driver source |
-| `UltraZip/src/UltraZip.Core/**` | UltraZip format, crypto, packer, extractor, key package |
-| `UltraZip/src/UltraZip.Stub/**` | UltraZip extractor stub source |
+| `src/Eso.Core/**` | Classic ESO format, key derivation, AES-GCM chunk encryption, container reader/writer, VFS index |
+| `src/Eso.Protocol/**` | Host/client handshake and encrypted frames |
+| `driver/**` | Historical, deprecated kernel driver source and scripts |
 
 Copyright (C) 2026 ESO Project contributors.
 
@@ -44,35 +38,29 @@ This repository does not bundle third-party binaries. If you place `WinFsp`, `qe
 
 ## Relicensing and prior versions
 
-There is no separate commercial license offered by these files. Anyone who wants different terms for the GPL-licensed paths would need permission from the copyright holder. The earlier repository commit that shipped `LICENSE-APACHE` granted Apache-2.0 terms to recipients of that version, and those grants remain in effect. Subsequent versions in this repository use GPL-3.0-only for the paths listed above.
+There is no separate commercial license offered by these files. Anyone who wants different terms for the GPL-licensed paths would need permission from the copyright holder. The earlier repository commit that shipped `LICENSE-APACHE` granted Apache-2.0 terms to recipients of that version, and those grants remain in effect. Subsequent versions use GPL-3.0-only for the paths listed above on each branch.
 
 ---
 
 ## 简体中文
 
-本仓库采用双许可证布局，每个文件的许可证由其所在路径决定。
+本仓库的每个分支都采用双许可证布局，每个文件的许可证由其所在分支的路径决定。
 
 ### MIT 许可证（默认）
 
-未列入下方 GPL-3.0 范围的所有文件均使用 **MIT License**（见 `LICENSE`），包括文档、README、构建与安装脚本、工具、测试、WPF Studio 界面代码、命令行入口、载荷辅助代码，以及 UltraZip Studio GUI 与 CLI。
+未列入下方 GPL-3.0 范围的所有文件均使用 **MIT License**（见 `LICENSE`），包括文档、README、构建与安装脚本、工具、测试、WPF Studio 界面代码、命令行入口与载荷辅助代码。
 
 Copyright (c) 2026 ESO Project contributors。
 
 ### GNU General Public License v3.0
 
-以下核心容器、协议、驱动、XTS 及打包/加密/解压模块使用 **GNU General Public License version 3.0 only**（`GPL-3.0-only`，仅 GPL 3.0 版；见 `LICENSE-GPL-3.0`）：
+以下核心容器、协议及历史驱动模块使用 **GNU General Public License version 3.0 only**（`GPL-3.0-only`，仅 GPL 3.0 版；见 `LICENSE-GPL-3.0`）：
 
 | 路径 | 范围 |
 | --- | --- |
-| `ESO-1.0/src/Eso.Core/**` | 经典 ESO 格式、密钥派生、AES-GCM 分块加密、容器读写、VFS 索引 |
-| `ESO-1.0/src/Eso.Protocol/**` | 宿主/客户端握手与加密帧 |
-| `ESO-1.0/driver/**` | 历史内核驱动源码 |
-| `ESO-2.0/src/Eso.Core/**` | 经典 ESO 格式、密钥派生、AES-GCM 分块加密、容器读写、VFS 索引 |
-| `ESO-2.0/src/Eso.Protocol/**` | 宿主/客户端握手与加密帧 |
-| `ESO-2.0/src/Eso.Studio/Xts/**` | ESO2/ESO3 裸 XTS 格式、AES-XTS 块设备、密钥派生、`.esokey` 信封与二维码解码 |
-| `ESO-2.0/driver/**` | 驱动接入脚本与历史内核驱动源码 |
-| `UltraZip/src/UltraZip.Core/**` | UltraZip 格式、加密、打包、解压、密钥包 |
-| `UltraZip/src/UltraZip.Stub/**` | UltraZip 解压器模板源码 |
+| `src/Eso.Core/**` | 经典 ESO 格式、密钥派生、AES-GCM 分块加密、容器读写、VFS 索引 |
+| `src/Eso.Protocol/**` | 宿主/客户端握手与加密帧 |
+| `driver/**` | 已弃置的历史内核驱动源码与脚本 |
 
 Copyright (C) 2026 ESO Project contributors。
 
@@ -92,4 +80,4 @@ Copyright (C) 2026 ESO Project contributors。
 
 ### 再许可与旧版本
 
-当前文件不提供单独的商业许可。若需对 GPL 覆盖路径采用不同条款，需要取得版权所有者许可。此前发布过 `LICENSE-APACHE` 的仓库提交已向该版本的接收者授予 Apache-2.0 条款，这些授权继续有效；本仓库之后的版本对上述路径使用 GPL-3.0-only。
+当前文件不提供单独的商业许可。若需对 GPL 覆盖路径采用不同条款，需要取得版权所有者许可。此前发布过 `LICENSE-APACHE` 的仓库提交已向该版本的接收者授予 Apache-2.0 条款，这些授权继续有效；之后的各分支版本对上述路径使用 GPL-3.0-only。

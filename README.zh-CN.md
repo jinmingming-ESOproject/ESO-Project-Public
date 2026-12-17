@@ -1,50 +1,75 @@
-# ESO Project
+# ESO 1.0 — 经典 `.eso` 加密容器
 
 [English](README.md) | **简体中文**
 
-ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目及配套工具集。一个容器由可执行宿主、加密载荷和用于定位载荷的尾部结构组成。本仓库包含两套 ESO 容器源码版本，以及一个受容器布局启发的独立娱乐项目。
+版本：**1.0.0**
 
-## 仓库结构
+ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目。`main` 分支是根版本 ESO 1.0：包含剥离属于 ESO 2.0 的 ESOX 容器实现后保留的经典 `.eso` 容器能力，源码树由 2.0.1 源码移除 ESOX 专属模块与入口得到。
 
-| 目录 | 说明 |
+## 分支布局
+
+| 分支 | 作用 |
 | --- | --- |
-| `ESO-1.0/` | **经典 `.eso` 1.0（版本 1.0.0）。** 剥离 ESOX 容器能力后保留的经典容器路径：可执行宿主 + 64 KB 预留区 + 320 字节载荷头 + AES-256-GCM 分块 + 32 字节尾部定位器，支持 ISO/VHD/VHDX 载荷、命令行、WPF Studio 客户端、测试及历史 `EsoDisk` 驱动源码。 |
-| `ESO-2.0/` | **优化版 2.0（版本 2.0.1）。** 完整统一版，包含经典 `.eso` 路径，以及 ESOX 裸磁盘容器（`.eso2`、`.eso3`、`.esox`、`.esokey`）、`EsoXtsDisk` 驱动接入与管理、读取保护授权、常驻挂载、无驱动只读导出，以及面向超大容器的宿主前缀启动优化。 |
-| `UltraZip/` | **UltraZip（娱乐项目）。** 受梗图启发的格式演示：生成 1 KB 密钥包 `.zip` 和自解密宿主 `专用解压器.exe`。它不是真正的无损压缩，详见该项目 README 的诚实说明。 |
+| `main`（默认） | **ESO 1.0** 经典 `.eso` 容器（本分支） |
+| `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
+| `v2` | **ESO 2.0** 优化版，从 `main` 分出 |
+| `v2-driver` | **EsoXtsDisk** 驱动包，从 `v2` 分出 |
 
-每个目录都有独立的 README，并在 `docs/en/` 与 `docs/zh/` 下提供双语项目文档。
+每个分支都把各自项目放在仓库根目录。此前单分支三目录的布局保留在标签 `archive/pre-branch-split`。
 
-## 版本边界
+> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；其源码仅作为历史参考保留在 `driver/`，构建或使用 ESO 1.0 不需要 WDK 工具链。
 
-- **ESO 1.0** 包含剥离 ESOX 容器实现后剩余的经典 `.eso` 能力。
-- **ESO 2.0** 增加 ESOX：ESO2/ESO3 裸 XTS 磁盘、`.esokey` 密钥信封、`EsoXtsDisk` 驱动客户端与管理流程、读取保护授权、常驻挂载、无驱动导出，以及超大容器的宿主前缀启动优化。
-- 1.0 源码树是从 2.0.1 源码按版本边界移除 ESOX 专属模块与入口后得到的，不是恢复出来的历史提交。
+## 包含内容
 
-## 仓库范围
+- 容器布局：可执行宿主 + 64 KB 预留区 + 320 字节载荷头 + AES-256-GCM 加密分块 + 32 字节尾部定位器。
+- 载荷：ISO9660/Joliet 镜像（可选写时复制写入层）以及动态 VHD/VHDX 镜像。
+- 模块：`Eso.Core`、`Eso.Host`、`Eso.Protocol`、`Eso.Runtime`、`Eso.Payload.Iso`、`Eso.Payload.Vhd`、`Eso.Cli`，以及经典 `Eso.Studio` WPF 客户端。
+- 客户端功能：打开/新建 `.eso`、只读或写入密钥解锁、目录树、预览、导入/导出/重命名/删除、保存回 `.eso`、WinFsp 只读虚拟目录、VHD/VHDX 预览，以及本地只读 API（`EsoApiServer`）。
+- 测试：`tests/Eso.Tests`（18 项）。
+- 驱动参考：早期经典 `driver/EsoDisk` 源码与脚本（仅历史参考；已弃置，Studio 不会自动安装）。
 
-本仓库包含源码、项目文件、文档和构建脚本；不包含编译产物、安装包、第三方再分发二进制、大体积示例容器，以及特定机器的日志和配置。
+## 不包含内容
 
-## 构建环境
+ESOX 裸磁盘容器（`.eso2`、`.eso3`、`.esox`、`.esokey`）、`EsoXtsDisk` 驱动包、驱动管理、读取保护授权、常驻挂载及无驱动只读导出属于 ESO 2.0，位于 `v2` 与 `v2-driver` 分支。
 
-- Windows 10/11 x64
-- .NET SDK 9
-- WinFsp 2.x（虚拟目录功能需要，构建阶段可选）
-- Visual Studio 2022 与 Windows Driver Kit（历史内核驱动工程需要，可选）
+## 构建与测试
 
-## 验收
+环境要求：Windows 10/11 x64，.NET SDK 9。在仓库根目录执行：
 
-验收环境：**VMware Workstation 17.5.1**（虚拟硬件版本 **21**），客户机系统 **Windows 10 x64**。
+```powershell
+dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
+dotnet test  tests\Eso.Tests\Eso.Tests.csproj -c Release
+```
 
-- ESO 1.0：Studio Release 构建 0 警告、0 错误；`ESO-1.0/tests/Eso.Tests` 共 **18/18** 项测试通过。
-- ESO 2.0：`ESO-2.0/tests/Eso.Tests` 共 **18/18** 项通过；在配置 `ESO_QEMU_IMG` 以执行 QCOW2 转换检查后，`ESO-2.0/tests/Eso.Studio.Tests` 共 **26/26** 项通过。详细说明见 `ESO-2.0/docs/zh/validation.md`。
-- 各项检查的范围与限制见对应版本的验收文档。
+验收环境：**VMware Workstation 17.5.1**（虚拟硬件版本 **21**），客户机系统 **Windows 10 x64**。Studio Release 构建 0 警告、0 错误；`Eso.Tests` 共 18/18 项通过。检查范围与限制见 `docs/zh/validation.md`。
+
+## 目录说明
+
+```text
+src/Eso.Core           格式、加密、VFS、容器读取与写入
+src/Eso.Protocol       宿主协议、TLS、ECDH、加密帧与宿主前缀启动器
+src/Eso.Payload.Iso    ISO9660/Joliet 读写与索引
+src/Eso.Payload.Vhd    动态 VHD/VHDX 创建与附加
+src/Eso.Runtime        新建、挂载与保存编排
+src/Eso.Host           `.eso` 内嵌宿主
+src/Eso.Cli            命令行工具
+src/Eso.Studio         经典 WPF 客户端（无 ESOX 入口）
+tests/Eso.Tests        经典容器、协议、索引与 VHDX 测试
+driver/                已弃置的历史 EsoDisk WDK 驱动源码与脚本
+docs/                  中英文双语文档（en/ 与 zh/）
+branding/              应用图标
+```
+
+## 文档
+
+- [架构与格式](docs/zh/architecture.md)
+- [协议与密钥](docs/zh/protocol.md)
+- [用户使用说明](docs/zh/user-guide.md)
+- [验收说明](docs/zh/validation.md)
+- [许可证范围](LICENSING.md)
 
 ## 许可证
 
 - 常规项目内容、文档、用户界面、工具与测试：**MIT**（见 `LICENSE`）。
 - 核心自研容器加密与整合算法及相关协议/驱动模块：**GPL-3.0-only**（见 `LICENSE-GPL-3.0`）。
-- 具体路径范围和第三方声明说明见 `LICENSING.md`。
-
-## 安全提示
-
-ESO 是用于学习研究的自定义加密容器项目。ESO2/ESO3 内核驱动为未签名测试驱动；开启测试签名或加载未签名内核驱动可能导致蓝屏或无法启动，请只在可恢复的测试机或虚拟机中使用。UltraZip 的 1 KB `.zip` 只保存密钥材料与完整性元数据，加密数据由 `专用解压器.exe` 载荷承载，因此它不是真正的压缩算法。
+- 具体路径范围与声明说明见 `LICENSING.md`。
