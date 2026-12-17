@@ -1,75 +1,103 @@
-# ESO 1.0 — Classic `.eso` Encrypted Container
+# UltraZip — Extreme Compression (Entertainment Project)
 
 **English** | [简体中文](README.zh-CN.md)
 
-Version: **1.0.0**
+> **Branch:** `ultrazip` is branched from `main` (ESO 1.0) and keeps the standalone UltraZip project at the repository root.
 
-ESO is a Windows research project for self-contained encrypted disk containers. The `main` branch is the root version, ESO 1.0: the classic `.eso` container features that remain after removing the ESOX container implementation that belongs to ESO 2.0. It is derived from the 2.0.1 source tree by removing ESOX-specific modules and entry points.
+UltraZip is a standalone entertainment project inspired by a classic internet joke: "lossless compression pushed to the limit — any file down to 1 KB, plus a dedicated extractor that happens to be the original file's size."
 
-## Branch layout
+It is **not a compression format**. It does not reduce the total bytes stored. It reproduces the joke with real files:
 
-| Branch | Role |
-| --- | --- |
-| `main` (default) | **ESO 1.0** classic `.eso` container (this branch) |
-| `ultrazip` | **UltraZip** entertainment project, branched from `main` |
-| `v2` | **ESO 2.0** optimized edition, branched from `main` |
-| `v2-driver` | **EsoXtsDisk** driver package, branched from `v2` |
+- A `1 KB` ZIP key package (always exactly 1024 bytes).
+- A `专用解压器.exe` ("dedicated extractor") whose PE tail carries the entire encrypted source file as an overlay.
+- Total output size is slightly larger than the input. The "compression ratio" only counts the ZIP.
 
-Each branch keeps its own project at the repository root. The earlier single-branch tree is preserved at tag `archive/pre-branch-split`.
+This project is independent of ESO. It has its own source tree, build outputs, documentation, and logs. It reuses only concepts from the classic `.eso` layout: a PE host prefix, an aligned reserved region, a payload header, encrypted records, and a footer locator.
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. Its source is retained under `driver/` for historical reference only; no WDK toolchain is required to build or use ESO 1.0.
-
-## What is included
-
-- Container layout: executable host + 64 KB reserved area + 320-byte payload header + AES-256-GCM chunks + 32-byte footer locator.
-- Payloads: ISO9660/Joliet images with an optional copy-on-write layer, and dynamic VHD/VHDX images.
-- Modules: `Eso.Core`, `Eso.Host`, `Eso.Protocol`, `Eso.Runtime`, `Eso.Payload.Iso`, `Eso.Payload.Vhd`, `Eso.Cli`, and the classic `Eso.Studio` WPF client.
-- Classic client features: open/create `.eso`, unlock with read or write keys, folder tree, preview, import/export/rename/delete, save back to `.eso`, WinFsp read-only virtual folder, VHD/VHDX preview, and the local read-only API (`EsoApiServer`).
-- Tests: `tests/Eso.Tests` (18 tests).
-- Driver reference: early classic `driver/EsoDisk` source and scripts (historical only; deprecated, not installed automatically by Studio).
-
-## What is not included
-
-ESOX raw-disk containers (`.eso2`, `.eso3`, `.esox`, `.esokey`), the `EsoXtsDisk` driver package, driver manager, read-protection authorization, persistent mounts, and driverless read-only export belong to ESO 2.0 on the `v2` and `v2-driver` branches.
-
-## Build and test
-
-Requirements: Windows 10/11 x64 and .NET SDK 9. From the repository root:
-
-```powershell
-dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
-dotnet test  tests\Eso.Tests\Eso.Tests.csproj -c Release
-```
-
-Validation environment: **VMware Workstation 17.5.1** (virtual hardware version **21**), guest **Windows 10 x64**. Studio release build: 0 warnings, 0 errors. `Eso.Tests`: 18/18 passed. See `docs/en/validation.md` for scope and limitations.
-
-## Directory map
+## Repository layout
 
 ```text
-src/Eso.Core           Format, encryption, VFS, container reader, writer
-src/Eso.Protocol       Host protocol, TLS, ECDH, encrypted frames, host-prefix launcher
-src/Eso.Payload.Iso    ISO9660/Joliet reader/writer and index
-src/Eso.Payload.Vhd    Dynamic VHD/VHDX creation and attachment
-src/Eso.Runtime        Create, mount, and save orchestration
-src/Eso.Host           Embedded container host
-src/Eso.Cli            Command-line tool
-src/Eso.Studio         Classic WPF client (no ESOX entry points)
-tests/Eso.Tests        Classic container, protocol, index, and VHDX tests
-driver/                Historical, deprecated EsoDisk WDK driver sources and scripts
-docs/                  Bilingual documentation (en/ and zh/)
-branding/              Application icon
+src/
+├─ UltraZip.Core/      format, crypto, packer, extractor, key package
+├─ UltraZip.Stub/      C# 5 / .NET Framework 4.8 extractor stub source
+├─ UltraZip.Cli/       uzip command-line tool
+└─ UltraZip.Studio/    WPF desktop GUI
+docs/
+├─ en/format.md
+└─ zh/format.md
+tools/                 build, UI e2e and screenshot scripts
+README.zh-CN.md
 ```
 
-## Documentation
+## How it works
 
-- [Architecture and format](docs/en/architecture.md)
-- [Protocol and keys](docs/en/protocol.md)
-- [User guide](docs/en/user-guide.md)
-- [Validation](docs/en/validation.md)
-- [License scope](LICENSING.md)
+1. `pack` reads the source file and a compiled extractor template (`专用解压器.exe`).
+2. The extractor PE is copied, zero-padded to a 64 KiB boundary after the last PE section, then a 320-byte payload header, encrypted chunk records, and a 32-byte footer are appended.
+3. The source is split into 1 MiB chunks; each chunk is encrypted with AES-256-CBC and authenticated with HMAC-SHA256 using keys derived from a random DEK.
+4. A random 32-byte master key wraps the DEK using PBKDF2-SHA256 (120,000 iterations) and AES-256-CBC + HMAC.
+5. A 1 KiB ZIP (`key.json` + `说明.txt` + ZIP comment padding) stores the master key, wrapped DEK, key ID, original name and size, and SHA-256.
+6. Running the extractor finds the footer in its own executable, reads the key package next to it (or asks for the key), decrypts chunk by chunk, verifies SHA-256, and writes the original file.
+
+Because the whole payload lives inside the executable overlay, Windows returns "not a valid Win32 application" once the extractor exceeds the 4 GiB executable size limit. The CLI `unpack` and Studio "verify/extract" can still restore the file from the overlay.
+
+## Build
+
+Requirements: Windows 10/11 x64, .NET SDK 9, .NET Framework 4.8 `csc.exe` (included with Windows).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+
+Outputs:
+
+- `build\stub\专用解压器.exe` — extractor template
+- `build\cli\uzip.exe` — command-line tool
+- `build\studio\UltraZip.Studio.exe` — single-file self-contained WPF Studio (about 126 MB)
+
+## CLI
+
+```text
+uzip pack   <source> --out <dir> [--stub <专用解压器模板.exe>]
+uzip info   <密钥包.zip>
+uzip unpack <密钥包.zip> [--exe <专用解压器.exe>] [--out <输出文件>] [--key <64位hex>]
+uzip verify <专用解压器.exe>
+uzip selftest <source>
+```
+
+`selftest` packs, unpacks, compares SHA-256, and checks that a wrong key fails.
+
+## Studio GUI
+
+UltraZip Studio is a WPF application following the visual style of ESO Studio:
+
+- Pick a source file, choose an output folder, generate `毕业视频.zip` (1 KiB) and `专用解压器.exe`.
+- Display the claimed ratio and the honest overhead side by side.
+- Verify or extract from a key package plus its matching extractor.
+- Progress and log panel during packing and extraction.
+
+## Validation
+
+| Item | Value |
+| --- | --- |
+| Hypervisor | VMware Workstation 17.5.1 |
+| Virtual hardware version | 21 |
+| Guest OS | Windows 10 x64 |
+| Framework | `net9.0` / `net9.0-windows`, extractor stub compiled with .NET Framework 4.8 `csc.exe` |
+| SDK used for reproduction | .NET SDK 10.0.101 |
+
+Verified in the test VM:
+
+- Stub, CLI, and Studio release builds succeed.
+- `uzip selftest` round-trips a sample file: SHA-256 matches, wrong key fails.
+- Pack → unpack → SHA-256 comparison on a 4.86 GB sample passed in the project's test VM; the generated extractor exceeds 4 GiB and is not directly runnable as an EXE, while key-package/overlay extraction still restores the sample.
+
+## Security and honesty notes
+
+- This is a joke project. It does **not** compress anything, does **not** save space, and does **not** provide meaningful confidentiality: the key package contains the master key in plaintext in `key.json` by design so the extractor can open it automatically.
+- Do not use UltraZip for backups, sensitive data, or anything you need to keep secret.
+- Do not name the extractor `专用解压器.exe` if you redistribute it as a real tool; it is intentionally part of the meme.
+- Files larger than 4 GiB produce an extractor that Windows cannot start directly. Use the CLI or Studio for extraction in that case.
 
 ## License
 
-- General project content, documentation, user interfaces, tools, and tests: **MIT** (see `LICENSE`).
-- Core self-developed container encryption/integration algorithms and related protocol/driver modules: **GPL-3.0-only** (see `LICENSE-GPL-3.0`).
-- See `LICENSING.md` for path-by-path scope and notice notes.
+Documentation, build scripts, UI, CLI, and tests are licensed under the repository's default **MIT** license (`LICENSE`). Core packing/crypto/extractor code under `src/UltraZip.Core/**` and `src/UltraZip.Stub/**` is licensed under **GPL-3.0-only** (`LICENSE-GPL-3.0`). See `LICENSING.md` for the exact path scope.
