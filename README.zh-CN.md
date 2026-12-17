@@ -14,6 +14,10 @@ UltraZip 是一个独立娱乐项目，灵感来自经典网络段子：“无�
 
 本项目独立于 ESO，拥有自己的源码树、构建产物、文档与日志；只在概念上沿用经典 `.eso` 布局：PE 宿主前缀、对齐预留区、载荷头、加密分块记录与尾部定位器。
 
+## 梗图引用
+
+<img src="docs/memes/ultrazip-1kb-chat.webp" alt="UltraZip 梗图引用：1 KB 压缩包与 4.86 GB 专用解压器" width="420">
+
 ## 仓库结构
 
 ```text

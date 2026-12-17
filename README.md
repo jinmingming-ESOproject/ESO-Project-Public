@@ -14,6 +14,10 @@ It is **not a compression format**. It does not reduce the total bytes stored. I
 
 This project is independent of ESO. It has its own source tree, build outputs, documentation, and logs. It reuses only concepts from the classic `.eso` layout: a PE host prefix, an aligned reserved region, a payload header, encrypted records, and a footer locator.
 
+## Meme reference
+
+<img src="docs/memes/ultrazip-1kb-chat.webp" alt="UltraZip meme reference: a 1 KB ZIP and a 4.86 GB dedicated extractor" width="420">
+
 ## Repository layout
 
 ```text
