@@ -4,7 +4,7 @@ This document describes the frozen initial WDK driver `EsoDisk` on the `wdk-driv
 
 ## 1. Status and freeze policy
 
-- **Deprecated / unsupported / frozen.** No feature work, bug fixes, or compatibility updates are accepted here.
+- **Frozen (not deprecated).** This branch is a fixed snapshot; no feature work, bug fixes, or compatibility updates are accepted while it is frozen.
 - **No container access role.** Neither ESO 1.0 nor ESO 2.0 uses `EsoDisk` for normal container access. Classic `.eso` containers are read in user mode or through the copied host executable; ESO 2.0 raw containers use `EsoXtsDisk` on `v2-driver`.
 - **No encryption.** `EsoDisk` is a plaintext filter/passthrough skeleton, not an XTS or AES implementation.
 

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Deprecated and frozen.** `EsoDisk` is the initial WDK kernel driver from the early ESO work. It is deprecated, unsupported, and frozen: no feature work or compatibility fixes are made on this branch. It is kept only as a historical reference and is not used by ESO 1.0 or ESO 2.0 for normal container access.
+> **Frozen (not deprecated).** `EsoDisk` is the initial WDK kernel driver from the early ESO work. This branch is a frozen snapshot: no feature work or compatibility fixes are made, but the driver is not deprecated. It is kept as a reference snapshot and is not used by ESO 1.0 or ESO 2.0 for normal container access.
 
 **Branch lineage**
 
@@ -55,7 +55,7 @@ Outputs are written under `out\x64\<Configuration>` and `dist\` (both ignored by
 - Install with `install-driver.ps1` as administrator after reading the script and confirming prerequisites.
 - To remove: disable the service start type, reboot, then delete the service and driver file.
 
-This skeleton is not a supported production driver and receives no compatibility guarantees.
+This skeleton is a reference prototype and comes with no compatibility guarantees.
 
 ## Validation
 
