@@ -36,7 +36,13 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
                     <Button Content="打开容器" Click="OnOpenContainer" />
                     <Button Content="新建容器" Click="OnNewContainer" />
-
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="新建 ESOX 盘" Click="OnNewEsoXtsDisk" />
+                        <Border Style="{StaticResource HelpBadge}"
+                                ToolTip="创建真正的 ESO2/ESO3 稀疏磁盘容器。ESO2 是 32 位 LBA，ESO3 是 64 位 LBA；创建后需要手动挂载并在磁盘管理中格式化。">
+                            <TextBlock Style="{StaticResource HelpGlyph}"/>
+                        </Border>
+                    </StackPanel>
                     <Button x:Name="SaveButton" Content="保存到 ESO" Click="OnSaveContainer" IsEnabled="False" />
                     <Rectangle Width="1" Height="24" Fill="#DCE3EB" Margin="4,0,12,0" />
                     <Button x:Name="NewFileButton" Content="新建文件" Click="OnNewFile" IsEnabled="False" />
@@ -47,7 +53,13 @@
                     <Button x:Name="HomeButton" Content="主页" Click="OnGoHome" IsEnabled="False" />
                     <Button x:Name="RefreshButton" Content="刷新" Click="OnRefresh" IsEnabled="False" />
                     <Button x:Name="VirtualPathButton" Content="打开虚拟目录" Click="OnOpenVirtualMount" IsEnabled="False" />
-
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="读取保护" Click="OnProtectionSettings" />
+                        <Border Style="{StaticResource HelpBadge}"
+                                ToolTip="L1 不限制；L2 对直接读取控制设备的进程弹窗；L3 对所有应用弹窗；L4 只静默放行白名单。驱动只执行策略，弹窗由 Studio 负责。">
+                            <TextBlock Style="{StaticResource HelpGlyph}"/>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
 
                 <Border x:Name="RoleBadge" Grid.Column="2" CornerRadius="12" Background="#E7F0F8"
@@ -240,9 +252,22 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusText" Text="就绪" Foreground="#D8E6F2" FontSize="12" TextTrimming="CharacterEllipsis" />
                 <TextBlock x:Name="StatusRight" Grid.Column="1" Text="" Foreground="#9FC0DA" FontSize="12" />
+                <Button Grid.Column="2" Content="后台状态" Click="OnBackgroundStatus"
+                        Background="Transparent" Foreground="#CFE2F1" BorderThickness="0"
+                        Padding="10,0" FontSize="12" ToolTip="打开后台保护状态：内核驱动、授权轮询、最近请求和日志。关闭主窗口后，驱动运行时会继续在托盘处理授权。" />
+                <Button Grid.Column="3" Content="驱动管理" Click="OnDriverManager"
+                        Background="Transparent" Foreground="#CFE2F1" BorderThickness="0"
+                        Padding="10,0" FontSize="12" ToolTip="打开内核驱动管理：识别、启动/停止、启动类型、测试签名和调试模式。" />
+                <Border Grid.Column="4" Style="{StaticResource HelpBadge}" Background="#2A4A68"
+                        ToolTip="驱动状态：运行中表示内核读写层可用；已安装但未运行或未安装时，Studio 仍可浏览容器，但 ESO2/ESO3 挂载和内核加速不可用；自签名风险见“驱动管理”。">
+                    <TextBlock Style="{StaticResource HelpGlyph}" Foreground="#CFE2F1"/>
+                </Border>
             </Grid>
         </Border>
     </Grid>

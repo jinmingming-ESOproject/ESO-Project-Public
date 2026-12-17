@@ -12,13 +12,14 @@ Copyright (c) 2026 ESO Project contributors.
 
 ## GNU General Public License v3.0
 
-The following core container, protocol, and historical driver modules are licensed under the **GNU General Public License version 3.0 only** (`GPL-3.0-only`; see `LICENSE-GPL-3.0`):
+The following core container, protocol, driver integration, and XTS modules are licensed under the **GNU General Public License version 3.0 only** (`GPL-3.0-only`; see `LICENSE-GPL-3.0`):
 
 | Path | Scope |
 | --- | --- |
 | `src/Eso.Core/**` | Classic ESO format, key derivation, AES-GCM chunk encryption, container reader/writer, VFS index |
 | `src/Eso.Protocol/**` | Host/client handshake and encrypted frames |
-| `driver/**` | Historical, deprecated kernel driver source and scripts |
+| `src/Eso.Studio/Xts/**` | ESO2/ESO3 raw XTS formats, AES-XTS block devices, key derivation, `.esokey` envelope and QR decoding |
+| `driver/**` | Driver installation script, package layout documentation, and integration glue |
 
 Copyright (C) 2026 ESO Project contributors.
 
@@ -54,13 +55,14 @@ Copyright (c) 2026 ESO Project contributors。
 
 ### GNU General Public License v3.0
 
-以下核心容器、协议及历史驱动模块使用 **GNU General Public License version 3.0 only**（`GPL-3.0-only`，仅 GPL 3.0 版；见 `LICENSE-GPL-3.0`）：
+以下核心容器、协议、驱动接入与 XTS 模块使用 **GNU General Public License version 3.0 only**（`GPL-3.0-only`，仅 GPL 3.0 版；见 `LICENSE-GPL-3.0`）：
 
 | 路径 | 范围 |
 | --- | --- |
 | `src/Eso.Core/**` | 经典 ESO 格式、密钥派生、AES-GCM 分块加密、容器读写、VFS 索引 |
 | `src/Eso.Protocol/**` | 宿主/客户端握手与加密帧 |
-| `driver/**` | 已弃置的历史内核驱动源码与脚本 |
+| `src/Eso.Studio/Xts/**` | ESO2/ESO3 裸 XTS 格式、AES-XTS 块设备、密钥派生、`.esokey` 信封与二维码解码 |
+| `driver/**` | 驱动安装脚本、包布局文档与接入胶水 |
 
 Copyright (C) 2026 ESO Project contributors。
 

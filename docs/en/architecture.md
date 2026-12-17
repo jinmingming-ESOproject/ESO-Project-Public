@@ -1,160 +1,95 @@
-# Architecture and Container Format
+# Architecture and Formats
 
 **English** | [简体中文](../zh/architecture.md)
 
-## 1. Overview
+## 1. Scope
 
-ESO is organized into four separable parts:
+ESO 2.0 is the current evolution of ESO Studio. It keeps the classic `.eso` container and adds the ESOX family — raw XTS block containers (`.eso2` and `.eso3`, collectively referred to by the associated `.esox` extension), the `EsoXtsDisk` Windows kernel disk driver, `.esokey` key files, driverless export, and persistent login-time mounting.
 
-1. **Container file (`.eso`)** — a Windows executable host, a reserved alignment area, an encrypted payload, and a footer locator.
-2. **Host (`Eso.Host.exe`)** — embedded in the `.eso` container. It holds the key, unlocks the payload, materializes a working volume in a session directory, and serves file operations over a local encrypted protocol.
-3. **Client (`Eso.Studio.exe`)** — the WPF interface. It does not decrypt the payload directly; it talks to the host through the protocol.
-4. **CLI (`eso.exe`)** — creates, inspects, verifies, extracts, and decrypts containers for automation and regression checks.
+## 2. Solutions and projects
 
-This separation keeps the executable host independently runnable while the client receives only session-level access.
-
-## 2. `.eso` file layout
-
-```text
-+----------------------------------------------------------+ 0
-|  Complete executable host PE (Eso.Host.exe)               |
-+----------------------------------------------------------+ imageEnd
-|  64 KB aligned zero-filled reserved area                  |
-+----------------------------------------------------------+ payloadOffset
-|  320-byte payload header (EsoHeader)                      |
-|    magic "ESO1", version, chunk size, iteration count,    |
-|    plaintext length, volume ID, salts, wrapped DEK slots, |
-|    and HMAC verifiers                                     |
-+----------------------------------------------------------+
-|  Chunk table: plaintext offset, ciphertext offset, length,|
-|  nonce/tag metadata per chunk                             |
-+----------------------------------------------------------+ dataStart
-|  AES-256-GCM encrypted chunks (64 KB default)             |
-+----------------------------------------------------------+ payloadEnd
-|  32-byte footer locator (EsoFooter, magic "ESOFTR01")     |
-|  Optional plaintext UI manifest (UiSpec JSON, <= 64 KB)   |
-+----------------------------------------------------------+ EOF
-```
-
-Key points:
-
-- The host PE must be a complete executable file. The packer copies the entire host first and starts the reserved area after the image end computed from the PE section table; the PE image is never split or modified in the middle.
-- The reserved area is aligned to 64 KB to leave room for compatible extensions.
-- `DataOffset` in the payload header is relative to the payload start, not the absolute file offset. `EsoContainer` reads chunks at `payloadOffset + chunk.Offset`.
-- The gap between the chunk table and data area is zero-filled.
-- `EsoFooter.TryRead` scans the tail for the footer magic and verifies `payloadOffset + payloadLength + 32 + uiLength == fileLength`, so the footer need not be the final 32 bytes when a UI manifest follows it.
-
-### 2.1 Host UI manifest (UiSpec)
-
-The UI manifest is plaintext JSON placed after the footer. It describes host-defined forms and does not participate in payload decryption. The manifest contains:
-
-- `version`: `"eso-ui/1"`
-- `mode`: `"safe"` for the fixed client shell, or `"host"` for host-described windows
-- `riskNotice`: text displayed as a secondary, untrusted host notice in host mode
-- `windows[]`: semantic window definitions with fields and buttons
-
-Field types are `text`, `password`, `number`, `select`, `checkbox`, and `readonly`. Layout is semantic (array order); absolute coordinates are not accepted. Limits: 8 windows, 32 fields per window, 8 buttons per window, and a 64 KB manifest. Host mode requires at least one writable `password` field; otherwise the host falls back to `safe` mode.
-
-In host mode the client always displays a fixed security notice and requires acknowledgment before non-cancel actions are enabled. Studio renders the manifest but cannot verify or sandbox what the host does with submitted values.
-
-## 3. Keys and permissions
-
-```text
-User key (read or write)
-  └─ PBKDF2-SHA256(salt, 120000 iterations) → KEK (32 B)
-       ├─ HMAC-SHA256(KEK, "ESO/1/verify/read")  → read verifier
-       └─ HMAC-SHA256(KEK, "ESO/1/verify/write") → write verifier
-
-Random DEK (32 B)
-  ├─ AES-256-GCM(KEK_read,  DEK) → wrapped copy A
-  └─ AES-256-GCM(KEK_write, DEK) → wrapped copy B
-```
-
-- The read key can unwrap copy A; the write key unwraps copy B. Both copies contain the same 32-byte DEK, so one volume can have two roles without storing two copies of the payload.
-- Unlock first checks the role HMAC in constant time, then unwraps the DEK with AES-GCM.
-- Failures return the same "incorrect key or insufficient permission" style of error to avoid revealing which verification step failed.
-- Optional recovery credentials use a 128-byte extension block at `payloadOffset - 128` and do not change the 320-byte header.
-- Keys and the unwrapped DEK exist only in host/client process memory; `.eso` never stores a plaintext key.
-
-## 4. ISO index and NTFS-like metadata
-
-The encrypted payload can contain an ISO9660 + Joliet image:
-
-- Primary volume uses 8.3 names for compatibility; Joliet carries long and Unicode names.
-- File content is aligned to 2048-byte sectors.
-- A metadata file `/.eso/index.json` inside the volume records timestamps and attributes for a folder-like view.
-
-Mount flow (`EsoVolume.Mount`):
-
-1. Decrypt the ISO into a per-session working directory.
-2. Extract the ISO with `Iso9660Reader`.
-3. Apply timestamps and attributes from `/.eso/index.json`.
-4. Remove `/.eso` from the user-visible working copy.
-
-Save flow (`EsoVolume.Save`):
-
-1. Rebuild `/.eso/index.json` from the working copy.
-2. Rebuild the ISO with `Iso9660Writer`.
-3. Re-encrypt chunks with AES-256-GCM into a new payload.
-4. Write a temporary file and atomically replace the target `.eso` (never the running host copy).
-
-### 4.1 Read-only virtual folder and on-demand decryption (WinFsp)
-
-The virtual folder reads directly from `.eso` through random access instead of extracting a second copy:
-
-1. `EsoRandomAccessVolume.Open` parses the header/chunk table and unwraps the DEK. `ReadInto` decrypts only the chunks covering the requested plaintext range, with a cache of up to 64 × 4 MB blocks.
-2. `Iso9660Index.Build` reads ISO volume descriptors and directory records to construct an `IsoEntry` tree without reading file contents.
-3. `EsoWinFspFileSystem` maps entries to WinFsp read-only callbacks. `ReadFile` calls `ReadInto` at `entry.ExtentOffset + offset`; write-related callbacks return `MediaWriteProtected`.
-4. `EsoWinFspMount` mounts under `<container>.eso.files` as a reparse-point folder (no drive letter).
-
-Data path:
-
-```text
-Explorer / application
-  → WinFsp callbacks
-  → EsoWinFspFileSystem.ReadFile
-  → EsoRandomAccessVolume.ReadInto (only required chunks)
-  → EsoContainer.ReadChunk / AES-GCM
-```
-
-The virtual folder is read-only; writes are done in Studio and persisted by a full repack.
-
-## 5. Process and data flow
-
-```text
-Double-click .eso
-  → Eso.Studio starts
-  → EsoSessionHost copies only the executable host prefix (up to the payload header) into a runtime folder
-  → launch the host copy and pass --eso <original .eso> so the host reads the original file as data by offset
-  → host listens on 127.0.0.1:<random port> and prints ReadyDto(port,pin,pid,version) on stdout
-  → client connects with TLS, validates the certificate fingerprint, then ECDH + HKDF
-  → UiDescribe returns safe or host UiSpec
-  → Unlock(key[, values]) decrypts and materializes the payload
-  → Studio also opens EsoRandomAccessVolume and mounts the read-only WinFsp folder
-  → List/Stat/Read/... operations go to the host working volume
-  → "Save to ESO" stops the virtual folder, repacks, atomically replaces the original .eso, and remounts
-```
-
-Copying only the host prefix lets the original `.eso` remain replaceable during save while the running host executable is isolated from the data file. The repository does not include compiled binaries; the host is built from `src/Eso.Host`.
-
-## 6. Boundaries and limits
-
-| Item | Limit |
+| Project | Responsibility |
 | --- | --- |
-| Single-file read through host protocol / Studio preview | 8 MB; larger reads use `Materialize` |
-| Virtual folder reads through WinFsp | No 8 MB protocol frame limit; on-demand random access |
-| Single-file write | 16 MB |
-| ISO volume | 1.5 GB |
-| Single file | 2 GB |
-| Virtual folder writes | Read-only view; edits go through Studio and save |
-| Supported platform | Windows 10/11 x64; WinFsp 2.x for virtual folder |
-| Filesystem semantics | Case-insensitive; names sanitized by Windows rules; no symlinks, ACLs, or ADS |
-| Concurrency | One client session per host |
+| `Eso.Core` | Classic ESO header/footer, key derivation, AES-256-GCM chunk encryption, container read/write, VFS index, random-access volume |
+| `Eso.Protocol` | Host handshake, encrypted frames, request/response DTOs |
+| `Eso.Payload.Iso` | ISO image generation and read/write layer |
+| `Eso.Payload.Vhd` | Dynamic VHD/VHDX handling |
+| `Eso.Runtime` | Host process launch, runtime copy, session lifecycle |
+| `Eso.Host` | Local host executable embedded as the classic container prefix |
+| `Eso.Cli` | Command-line create/info/verify/extract/decrypt |
+| `Eso.Studio` | WPF graphical client, XTS block device layer, mounts, local API, export, authorization UI |
+| `driver` | `EsoXtsDisk` install script and package layout; driver source/build live on `v2-driver` (legacy WDK/EsoDisk track is deprecated) |
+| `installer` | Inno Setup scripts for unified and specialized editions |
+| `tools` | Release build, file association, and persistent-mount scripts |
 
-## 7. Design choices
+## 3. Container families
 
-- **C# and .NET 9:** single-file publishing, WPF, and WebView2 are available without external runtime dependencies.
-- **Client does not decrypt directly:** the host owns keys and decryption; the client gets short-lived session access over the local protocol.
-- **ISO9660 + Joliet:** a standard read-only image format with Unicode long-name support; a sidecar index supplies timestamps and attributes.
-- **Repack on save:** ISO images are not edited in place; rebuilding and atomic replacement protects the original file on failure.
-- **WinFsp instead of a drive letter:** a user-mode filesystem can mount into an empty folder and serve random reads without writing a plaintext image to disk. The read-only mount keeps the write-permission model unchanged.
+| Family | Extension | Disguise / host | Read path | Write path |
+| --- | --- | --- | --- | --- |
+| Classic ESO | `.eso` | PE host prefix + encrypted overlay | Host protocol or `EsoRandomAccessVolume` | Studio / CLI repack and atomic save |
+| ESO2 | `.eso2` | Raw XTS block file, 32-bit LBA | `XtsBlockDevice` or `EsoXtsDisk` | `XtsBlockDevice` / driver |
+| ESO3 | `.eso3` | Raw XTS block file, 64-bit LBA | `Eso3BlockDevice` or `EsoXtsDisk` | `Eso3BlockDevice` / driver |
+
+`.esox` is the associated extension name for the ESOX disk family; the actual container header identifies whether the layout is ESO2 or ESO3. `.eso2` and `.eso3` are raw encrypted block containers without a VHD, VHDX, or ISO payload inside.
+
+### 3.1 Classic `.eso` layout
+
+```text
+0           Complete executable host PE (Eso.Host.exe)
+imageEnd    End of PE image
++64 KiB     Aligned zero-filled reserved area
+payload    320-byte EsoHeader (magic "ESO1", chunk table metadata,
+            salts, wrapped DEK slots, HMAC verifiers, flags)
+           Chunk table (16 bytes per chunk) and aligned data area
+           AES-256-GCM encrypted chunks (64 KiB default)
+payloadEnd 32-byte EsoFooter locator (magic "ESOFTR01")
+optional    Plaintext UiSpec manifest (JSON, <= 64 KiB)
+```
+
+Key derivation and verifier logic follow the ESO 1.0 classic design: PBKDF2-SHA256 over a normalized passphrase, independently wrapped copies of the same 32-byte DEK for read, write, and optional recovery roles, and HMAC-based key verification. Chunk nonces combine an 8-byte nonce base with the chunk index; associated data binds chunk index and plaintext length.
+
+### 3.2 ESO2 (`.eso2`)
+
+- 32-bit LBA; practical logical capacity up to 2 TiB.
+- 128-byte header beginning with ASCII `ESO2`, version field `2`.
+- Header records sector size, flags, Volume ID, key check, BAT entry count, block size, and first data offset.
+- Flag bit 0 marks XTS block payload; flag bit 1 marks a dynamic block-allocation table (thin provisioned). BAT entries are 4-byte physical block numbers, 0 means unallocated.
+- Fixed-layout ESO2 has no BAT; dynamic ESO2 allocates 1 MiB data blocks on demand and creates a sparse file.
+
+### 3.3 ESO3 (`.eso3`)
+
+- 64-bit LBA, larger capacity range, 4096-byte default logical sectors (512/4096 supported by tooling where applicable).
+- Header begins with ASCII `ESO3`; supports thin provisioning, dynamically allocated blocks (default 1 MiB), block allocation table, and key check bound to Volume ID.
+- Data blocks are encrypted with AES-XTS using a key derived from the DEK and Volume ID (`XtsKey.DeriveXtsKeyV3` for ESO3; `DeriveXtsKey` for ESO2).
+- Unallocated blocks read as zeros and are not stored; all writes go through `Eso3BlockDevice` or the driver.
+
+### 3.4 `.esokey` key envelope
+
+An `.esokey` file is a password-protected envelope containing the DEK (32 bytes) and a key ID. It can be exported with a QR code and imported by file or QR image. The envelope password is independent of the container; wrong passwords or keys fail validation against the container key check.
+
+## 4. `EsoXtsDisk` driver
+
+`EsoXtsDisk` is a WDM bus driver that exposes attached ESO2/ESO3 containers as SCSI child disks under the root bus (`ROOT\SYSTEM\0001`). Studio communicates through `\\.\EsoXtsDisk` IOCTLs:
+
+- attach/detach by container path and DEK, format, read-only flag, and slot
+- protection level and policy configuration
+- authorization query/response queue for L1–L4 read protection
+- state query: magic valid, attached, key set, detach pending
+
+The driver performs real XTS sector I/O in kernel mode and enforces protection policy; Studio manages dialogs, whitelists, and user decisions. The driver source, Visual Studio project, and build script are maintained on the `v2-driver` branch; this branch consumes the unsigned package placed under `driver\xts\unsigned\`. The driver is not Microsoft- or public-CA-signed; installation uses a locally generated self-signed certificate and test signing, which lowers system trust boundaries. Use only on test machines or VMs.
+
+## 5. Studio subsystems
+
+- **Mounts:** WinFsp virtual folder for classic `.eso`; `EsoXtsDisk` disk attachment for ESO2/ESO3; COW directory overlay.
+- **Authorization:** `AuthCoordinator`, `AuthPolicyStore`, `EsoAuthService` manage white lists and allow/deny decisions for protected reads.
+- **Driverless export:** user-mode decryption of ESO2/ESO3 sectors to VHD/VHDX/IMG/QCOW2 without loading the kernel driver.
+- **Persistent mounts:** DPAPI-protected entries plus a per-user AtLogOn task run `Eso.Studio.exe --persist-mount` headlessly.
+- **Localization:** Chinese and English UI text; installer registers `.eso`, `.eso2`, `.eso3`, `.esox`, `.esokey` associations.
+
+## 6. Trust boundaries
+
+- Container cryptography protects data at rest; keys exist in process memory while unlocked.
+- Read/write/recovery roles for classic containers are software-enforced over one shared DEK.
+- ESO2/ESO3 mounting moves decryption into the kernel driver; the driver has full kernel privilege.
+- The local host protocol is protected by TLS pinning, ECDH, and AES-GCM frames, but any process with the container key can read the data.
+- A container with a `mode=host` UI manifest can render host-defined fields inside the trusted unlock window; treat untrusted containers with caution.

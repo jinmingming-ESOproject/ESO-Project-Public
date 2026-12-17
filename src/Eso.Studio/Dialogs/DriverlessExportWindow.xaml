@@ -1,0 +1,91 @@
+<Window x:Class="Eso.Studio.Dialogs.DriverlessExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="无驱动只读解密导出"
+        Width="780" Height="720"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F7F9FC"
+        FontFamily="Microsoft YaHei UI">
+    <Grid Margin="26,22,26,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="无驱动只读解密" FontSize="22" FontWeight="SemiBold" Foreground="#12324F"/>
+            <TextBlock x:Name="PathText" Margin="0,6,0,0" Foreground="#6B7A8C" FontSize="12"
+                       TextWrapping="Wrap" Text=""/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="0,16,0,0" Padding="14" CornerRadius="8"
+                Background="#FFF8E1" BorderBrush="#F0C36D" BorderThickness="1">
+            <StackPanel>
+                <TextBlock Text="无驱动导出会产生不受保护的明文" FontSize="15" FontWeight="Bold" Foreground="#8A5A00"/>
+                <TextBlock Margin="0,5,0,0" Foreground="#6B4A00" FontSize="12" TextWrapping="Wrap"
+                           Text="此模式不加载 EsoXtsDisk 内核驱动：L1–L4 读保护、白名单、授权队列都不会生效。导出的文件是明文，复制、上传或留在磁盘上后都不再受 ESO 容器保护。请只在你信任的本机、明确选择的目标路径使用。"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Margin="0,12,0,0" Padding="16" CornerRadius="8"
+                Background="White" BorderBrush="#DCE3EB" BorderThickness="1">
+            <StackPanel>
+                <TextBlock x:Name="InfoText" Foreground="#12324F" FontSize="13" TextWrapping="Wrap"/>
+                <TextBlock Margin="0,10,0,0" Foreground="#5A6C7D" FontSize="12" Text="DEK（64 Hex，不会写日志/配置）"/>
+                <TextBox x:Name="DekBox" Margin="0,6,0,0" Height="32" Padding="8,0"
+                         VerticalContentAlignment="Center" FontFamily="Consolas"/>
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="起始扇区" VerticalAlignment="Center" Foreground="#5A6C7D"/>
+                    <TextBox x:Name="StartSectorBox" Grid.Column="1" Margin="8,0,16,0" Height="30"
+                             Padding="6,0" VerticalContentAlignment="Center" Text="0"/>
+                    <TextBlock Grid.Column="2" Text="扇区数量" VerticalAlignment="Center" Foreground="#5A6C7D"/>
+                    <TextBox x:Name="SectorCountBox" Grid.Column="3" Margin="8,0,16,0" Height="30"
+                             Padding="6,0" VerticalContentAlignment="Center" Text="1"/>
+                    <TextBlock x:Name="RangeSizeText" Grid.Column="4" VerticalAlignment="Center"
+                               Foreground="#1F5F8B" FontSize="12" Text=""/>
+                </Grid>
+                <CheckBox x:Name="RiskCheck" Margin="0,14,0,0" Foreground="#6B4A00"
+                          Content="我已理解：无驱动模式不提供读保护，导出的明文不再受 ESO 容器保护"
+                          Checked="OnRiskCheckChanged" Unchecked="OnRiskCheckChanged"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="12" CornerRadius="8"
+                Background="#E7F0F8" BorderBrush="#C9DCEB" BorderThickness="1">
+            <TextBlock x:Name="StatusText" Foreground="#1F5F8B" FontSize="12" TextWrapping="Wrap"
+                       Text="输入正确 DEK、选择范围后导出。导出过程只读容器，不写回。"/>
+        </Border>
+
+        <ProgressBar x:Name="Progress" Grid.Row="4" Height="6" Margin="0,12,0,0"
+                     Minimum="0" Maximum="100" Value="0" Visibility="Collapsed"/>
+
+        <Border Grid.Row="5"/>
+
+        <StackPanel Grid.Row="6">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ExportRangeButton" Content="导出扇区范围" Width="120" Height="34"
+                        Style="{StaticResource PrimaryButton}" Click="OnExportRange"/>
+                <Button x:Name="ExportWholeButton" Content="导出整卷镜像" Width="132" Height="34"
+                        Click="OnExportWhole"/>
+                <Button x:Name="CancelButton" Content="取消导出" Width="96" Height="34"
+                        Visibility="Collapsed" Click="OnCancelExport"/>
+                <Button Content="关闭" Width="78" Height="34" Click="OnClose"/>
+            </StackPanel>
+            <TextBlock Margin="0,8,0,0" Foreground="#8A5A00" FontSize="11" TextWrapping="Wrap"
+                       Text="整卷导出：ESO2 512 扇区默认动态 VHD，可选 VHDX/IMG/QCOW2；4096 扇区默认 VHDX，也可选 IMG/QCOW2；其他扇区只提供稀疏 IMG/QCOW2。IMG/QCOW2 会生成同名 .meta.json sidecar 记录逻辑扇区大小。QCOW2 使用安装目录 redist 内置的 qemu-img 两阶段转换。读取沿用 BAT/XTS，但不加载 EsoXtsDisk。"/>
+        </StackPanel>
+    </Grid>
+</Window>

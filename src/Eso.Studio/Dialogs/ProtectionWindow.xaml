@@ -1,0 +1,69 @@
+<Window x:Class="Eso.Studio.Dialogs.ProtectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ESO 读取保护"
+        Width="560" Height="430"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F3F6FA"
+        FontFamily="Microsoft YaHei UI">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="ESO 读取保护" FontSize="22" FontWeight="SemiBold" Foreground="#12324F"/>
+            <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="#6B7A8C"
+                       Text="L1 无保护；L2/L3 弹窗授权；L4 仅白名单静默放行。"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="0,18,0,0" Padding="16" CornerRadius="8"
+                Background="White" BorderBrush="#DCE3EB" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="96"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="控制设备" Foreground="#6B7A8C" Margin="0,0,0,12"/>
+                <ComboBox x:Name="DeviceBox" Grid.Row="0" Grid.Column="1" Height="30" Margin="0,0,0,12"
+                          SelectionChanged="OnDeviceChanged"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="保护等级" Foreground="#6B7A8C"/>
+                <ComboBox x:Name="LevelBox" Grid.Row="1" Grid.Column="1" Height="30">
+                    <ComboBoxItem Content="L1 无保护"/>
+                    <ComboBoxItem Content="L2 读取保护 + 弹窗"/>
+                    <ComboBoxItem Content="L3 全应用弹窗"/>
+                    <ComboBoxItem Content="L4 仅白名单（无弹窗）"/>
+                </ComboBox>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Margin="0,12,0,0" Padding="14" CornerRadius="8"
+                Background="#E7F0F8" BorderBrush="#C9DCEB" BorderThickness="1">
+            <TextBlock x:Name="StatusText" Text="选择设备后查询状态。" Foreground="#1F5F8B"
+                       TextWrapping="Wrap" FontSize="12"/>
+        </Border>
+
+        <StackPanel Grid.Row="3" Margin="0,12,0,0">
+            <TextBlock Text="策略只作用于直接打开控制设备的 I/O；已挂载卷的文件系统 I/O 仍需要 minifilter。"
+                       Foreground="#7A8B9C" FontSize="11" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="查询" Width="86" Height="32" Margin="0,0,8,0" Click="Query_Click"/>
+            <Button Content="应用等级" Width="96" Height="32" Margin="0,0,8,0" Click="Apply_Click"/>
+            <Button Content="清空白名单" Width="96" Height="32" Margin="0,0,8,0" Click="Clear_Click"/>
+            <Button Content="关闭" Width="78" Height="32" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,36 +1,48 @@
-# ESO 1.0 — 经典 `.eso` 加密容器
+# ESO 2.0 — 优化版
 
 [English](README.md) | **简体中文**
 
-版本：**1.0.0**
+> **分支：** `v2` 从 `main`（ESO 1.0）分出，并将 ESO 2.0 放在仓库根目录。独立的 `EsoXtsDisk` 驱动源码与构建包位于 `v2-driver` 分支。
 
-ESO 是一个面向 Windows 的自包含加密磁盘容器研究项目。`main` 分支是根版本 ESO 1.0：包含剥离属于 ESO 2.0 的 ESOX 容器实现后保留的经典 `.eso` 容器能力，源码树由 2.0.1 源码移除 ESOX 专属模块与入口得到。
+ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码版本。它保留经典 `.eso` 容器，并新增 ESOX 磁盘家族、Windows 内核磁盘驱动接入、密钥信封、无驱动导出与登录后常驻挂载。
 
 ## 分支布局
 
 | 分支 | 作用 |
 | --- | --- |
-| `main`（默认） | **ESO 1.0** 经典 `.eso` 容器（本分支） |
+| `main`（默认） | **ESO 1.0** 经典 `.eso` 容器 |
 | `ultrazip` | **UltraZip** 娱乐项目，从 `main` 分出 |
-| `v2` | **ESO 2.0** 优化版，从 `main` 分出 |
-| `v2-driver` | **EsoXtsDisk** 驱动包，从 `v2` 分出 |
+| `v2` | **ESO 2.0** 优化版（本分支），从 `main` 分出 |
+| `v2-driver` | **EsoXtsDisk** 驱动源码与构建包，从 `v2` 分出 |
 
-每个分支都把各自项目放在仓库根目录。此前单分支三目录的布局保留在标签 `archive/pre-branch-split`。
+> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；它已从本分支移除，仅在 `main` 作为历史参考保留。构建或使用 ESO 2.0 不需要 WDK 工具链；独立驱动包在 `v2-driver` 分支维护。
 
-> **WDK 状态：已弃置。** 旧 WDK/EsoDisk 驱动路线已弃置且不再支持；其源码仅作为历史参考保留在 `driver/`，构建或使用 ESO 1.0 不需要 WDK 工具链。
+## 目录说明
 
-## 包含内容
+| 路径 | 内容 |
+| --- | --- |
+| `src/Eso.Core` | 经典 ESO 格式、密钥角色、AES-256-GCM 分块、VFS 索引、随机访问卷 |
+| `src/Eso.Protocol` | 宿主/客户端 TLS + ECDH 握手与 AES-GCM 帧 |
+| `src/Eso.Payload.Iso` | ISO9660 + Joliet 载荷支持 |
+| `src/Eso.Payload.Vhd` | 动态 VHD/VHDX 载荷支持 |
+| `src/Eso.Runtime` | 宿主会话启动与可执行前缀运行时复制 |
+| `src/Eso.Host` | 嵌入经典 `.eso` 文件的本地宿主可执行程序 |
+| `src/Eso.Cli` | 经典容器命令行工具 |
+| `src/Eso.Studio` | WPF Studio 客户端、XTS 块设备、EsoXtsDisk 客户端、导出与本地 API |
+| `driver/` | `EsoXtsDisk` 安装脚本与包布局；驱动源码/构建脚本在 `v2-driver` 分支（本分支不保存未签名二进制） |
+| `installer/` | 统一版与专用版的 Inno Setup 脚本 |
+| `tools/` | 构建、文件关联与常驻挂载脚本 |
+| `tests/` | `Eso.Tests`（18 项）与 `Eso.Studio.Tests`（26 项） |
+| `docs/en`、`docs/zh` | 双语技术文档 |
 
-- 容器布局：可执行宿主 + 64 KB 预留区 + 320 字节载荷头 + AES-256-GCM 加密分块 + 32 字节尾部定位器。
-- 载荷：ISO9660/Joliet 镜像（可选写时复制写入层）以及动态 VHD/VHDX 镜像。
-- 模块：`Eso.Core`、`Eso.Host`、`Eso.Protocol`、`Eso.Runtime`、`Eso.Payload.Iso`、`Eso.Payload.Vhd`、`Eso.Cli`，以及经典 `Eso.Studio` WPF 客户端。
-- 客户端功能：打开/新建 `.eso`、只读或写入密钥解锁、目录树、预览、导入/导出/重命名/删除、保存回 `.eso`、WinFsp 只读虚拟目录、VHD/VHDX 预览，以及本地只读 API（`EsoApiServer`）。
-- 测试：`tests/Eso.Tests`（18 项）。
-- 驱动参考：早期经典 `driver/EsoDisk` 源码与脚本（仅历史参考；已弃置，Studio 不会自动安装）。
+## 2.0 相对于 1.0 新增
 
-## 不包含内容
-
-ESOX 裸磁盘容器（`.eso2`、`.eso3`、`.esox`、`.esokey`）、`EsoXtsDisk` 驱动包、驱动管理、读取保护授权、常驻挂载及无驱动只读导出属于 ESO 2.0，位于 `v2` 与 `v2-driver` 分支。
+- **ESOX 磁盘：** 裸 XTS 块容器 — ESO2（`.eso2`，32 位 LBA）与 ESO3（`.eso3`，64 位 LBA），统一使用关联扩展名 `.esox`；支持稀疏与精简分配，由 `XtsBlockDevice` / `Eso3BlockDevice` 或内核驱动解密。
+- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，将附加容器暴露为 SCSI 磁盘，支持 L1–L4 读保护及由 Studio 应答的授权队列。源码与构建脚本位于 `v2-driver`；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。
+- **`.esokey`：** 受密码保护的密钥信封（文件或二维码），携带 DEK 与 key ID。
+- **无驱动导出：** 用户态只读解密为 VHD、VHDX、稀疏 IMG 或 QCOW2，并附 `.meta.json` 边车文件。
+- **常驻挂载：** DPAPI 保护的每用户条目，由登录任务（`Eso.Studio.exe --persist-mount`）恢复。
+- **宿主前缀启动优化：** `EsoSessionHost` 只把可执行宿主前缀复制到每会话运行时目录，并通过 `--eso` 传入原 `.eso`；4.86 GB 级数据文件按偏移作为普通数据读取，保存时可原子替换，Windows 不会把 overlay 当作可执行映像映射。
 
 ## 构建与测试
 
@@ -38,38 +50,28 @@ ESOX 裸磁盘容器（`.eso2`、`.eso3`、`.esox`、`.esokey`）、`EsoXtsDisk`
 
 ```powershell
 dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
-dotnet test  tests\Eso.Tests\Eso.Tests.csproj -c Release
+dotnet test tests\Eso.Tests\Eso.Tests.csproj -c Release --nologo
+$env:ESO_QEMU_IMG = "<qemu-img.exe 路径>"
+dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 ```
 
-验收环境：**VMware Workstation 17.5.1**（虚拟硬件版本 **21**），客户机系统 **Windows 10 x64**。Studio Release 构建 0 警告、0 错误；`Eso.Tests` 共 18/18 项通过。检查范围与限制见 `docs/zh/validation.md`。
+构建、安装包制作、驱动包放置与第三方运行时要求见 `docs/zh/build-and-install.md`。
 
-## 目录说明
+## 验收
 
-```text
-src/Eso.Core           格式、加密、VFS、容器读取与写入
-src/Eso.Protocol       宿主协议、TLS、ECDH、加密帧与宿主前缀启动器
-src/Eso.Payload.Iso    ISO9660/Joliet 读写与索引
-src/Eso.Payload.Vhd    动态 VHD/VHDX 创建与附加
-src/Eso.Runtime        新建、挂载与保存编排
-src/Eso.Host           `.eso` 内嵌宿主
-src/Eso.Cli            命令行工具
-src/Eso.Studio         经典 WPF 客户端（无 ESOX 入口）
-tests/Eso.Tests        经典容器、协议、索引与 VHDX 测试
-driver/                已弃置的历史 EsoDisk WDK 驱动源码与脚本
-docs/                  中英文双语文档（en/ 与 zh/）
-branding/              应用图标
-```
+验收环境：**VMware Workstation 17.5.1**（虚拟硬件版本 **21**），客户机系统 **Windows 10 x64**，使用 .NET SDK **10.0.101** 构建 `net9.0` / `net9.0-windows` 工程。
 
-## 文档
+- Studio Release x64 构建：0 警告、0 错误（警告视为错误）。
+- `Eso.Tests`：18/18 通过。
+- `Eso.Studio.Tests`：配置 `ESO_QEMU_IMG` 后 26/26 通过。
+- 检查范围与手动虚拟机检查见 `docs/zh/validation.md` 和 `docs/en/validation.md`。
 
-- [架构与格式](docs/zh/architecture.md)
-- [协议与密钥](docs/zh/protocol.md)
-- [用户使用说明](docs/zh/user-guide.md)
-- [验收说明](docs/zh/validation.md)
-- [许可证范围](LICENSING.md)
+## 安全说明
+
+- ESO2/ESO3 挂载依赖本机自签内核驱动，需要测试签名；这会降低系统信任度，仅适用于测试机或虚拟机。
+- 解锁期间容器密钥保存在内存中。经典容器的只读/写入角色区分基于共享 DEK 的软件约束。
+- 带 `mode=host` UI 清单的容器可在受信任解锁窗口中显示宿主定义字段；只打开可信来源的容器。
 
 ## 许可证
 
-- 常规项目内容、文档、用户界面、工具与测试：**MIT**（见 `LICENSE`）。
-- 核心自研容器加密与整合算法及相关协议/驱动模块：**GPL-3.0-only**（见 `LICENSE-GPL-3.0`）。
-- 具体路径范围与声明说明见 `LICENSING.md`。
+通用界面、CLI、文档、工具与测试：**MIT**（`LICENSE`）。核心加密/整合算法、协议、驱动安装胶水与 XTS 代码：**GPL-3.0-only**（`LICENSE-GPL-3.0`）。逐路径范围见 `LICENSING.md`。

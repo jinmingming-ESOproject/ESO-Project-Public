@@ -15,6 +15,7 @@ using Eso.Core.Packing;
 using Eso.Core.Protocol;
 using Eso.Studio.Dialogs;
 using Eso.Studio.Services;
+using Eso.Studio.Xts;
 using Microsoft.Win32;
 
 namespace Eso.Studio;
@@ -51,7 +52,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _startupPath = startupPath;
-        StatusRight.Text = string.Empty;
+        StatusRight.Text = EsoKernelDriver.StatusText();
         Tree.ItemsSource = _roots;
         Loaded += OnLoaded;
         MediaPlayer.MediaFailed += (_, e) => ShowMessage("无法播放", e.ErrorException?.Message ?? "媒体格式不受支持。");
@@ -90,18 +91,56 @@ public partial class MainWindow : Window
         string directoryName, out ulong freeBytesAvailable,
         out ulong totalBytes, out ulong totalFreeBytes);
 
+    private void RefreshDriverStatus()
+    {
+        StatusRight.Text = EsoKernelDriver.StatusText();
+    }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         _ = EnsureWebViewAsync();
         if (!string.IsNullOrWhiteSpace(_startupPath) && File.Exists(_startupPath))
         {
+            if (TryGetPersistentMountRoot(_startupPath, out string? startupRoot))
+            {
+                if (!string.IsNullOrWhiteSpace(startupRoot))
+                {
+                    SetStatus($"已由登录任务挂载为 {startupRoot}；未重复打开 ESOX 解锁窗口。");
+                    return;
+                }
+                // 已附加但未格式化/没有盘符：仍打开 ESOX 窗口，让用户能
+                // 查看状态、打开磁盘管理或卸载 PDO。
+            }
             await OpenContainerAsync(_startupPath);
             return;
         }
         var last = ReadLastContainer();
         if (!string.IsNullOrWhiteSpace(last) && File.Exists(last))
+        {
+            if (TryGetPersistentMountRoot(last, out string? persistentRoot))
+            {
+                if (!string.IsNullOrWhiteSpace(persistentRoot))
+                {
+                    SetStatus($"已由登录任务挂载为 {persistentRoot}；未重复打开 ESOX 解锁窗口。");
+                    return;
+                }
+                // 已附加但未格式化/没有盘符：继续打开 ESOX 窗口。
+            }
             await OpenContainerAsync(last);
+        }
+    }
+
+    private static bool TryGetPersistentMountRoot(string path, out string? mountRoot)
+    {
+        try
+        {
+            return new PersistentMountStore().TryFindMounted(path, out mountRoot);
+        }
+        catch
+        {
+            mountRoot = null;
+            return false;
+        }
     }
 
     private static string LastContainerPathFile => EsoStudioPaths.LastContainerFile;
@@ -208,10 +247,11 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "打开 ESO 容器",
-            Filter = "ESO 容器 (*.eso)|*.eso|" +
+            Title = "打开 ESO / ESOX 容器",
+            Filter = "ESO 家族 (*.eso;*.eso2;*.eso3;*.esox)|*.eso;*.eso2;*.eso3;*.esox|" +
                      "虚拟磁盘 (*.vhd;*.vhdx)|*.vhd;*.vhdx|" +
-                     "所有文件 (*.*)|*.*",
+                     "ESO 容器 (*.eso)|*.eso|ESO2 磁盘 (*.eso2)|*.eso2|ESO3 磁盘 (*.eso3)|*.eso3|" +
+                     "加密密钥 (*.esokey)|*.esokey|所有文件 (*.*)|*.*",
         };
         if (dialog.ShowDialog() == true) await OpenContainerAsync(dialog.FileName);
     }
@@ -224,11 +264,37 @@ public partial class MainWindow : Window
             return;
         }
 
+        var xtsFormat = EsoXtsFormatDetector.Detect(path);
         string extension = Path.GetExtension(path);
         if (extension.Equals(".vhd", StringComparison.OrdinalIgnoreCase) ||
             extension.Equals(".vhdx", StringComparison.OrdinalIgnoreCase))
         {
             await OpenStandaloneVhdAsync(path);
+            return;
+        }
+        if (extension.Equals(".esokey", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var envelope = Esokey.Load(path);
+                UiMessageBox.Show(this,
+                    $"ESO 加密密钥文件\n\nkey_id：{envelope.KeyId}\n" +
+                    $"KDF：Argon2id，m={envelope.MemoryKiB} KiB，t={envelope.Iterations}，p={envelope.Parallelism}\n" +
+                    $"文件：{path}\n\n在“打开 ESO2/ESO3 磁盘”窗口选择“密钥文件…”即可用它解锁容器。",
+                    "ESO 加密密钥", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                UiMessageBox.Show(this, "无法读取密钥文件：\n" + ex.Message,
+                    "ESO Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            return;
+        }
+        if (xtsFormat is not null ||
+            (extension.Equals(".eso2", StringComparison.OrdinalIgnoreCase) ||
+             extension.Equals(".eso3", StringComparison.OrdinalIgnoreCase)))
+        {
+            await OpenEsoXtsDiskAsync(path);
             return;
         }
 
@@ -343,6 +409,26 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task OpenEsoXtsDiskAsync(string path)
+    {
+        if (!await ConfirmDiscardOrSaveAsync()) return;
+
+        try
+        {
+            var info = EsoXtsFormatDetector.ReadInfo(path);
+            await CloseSessionAsync();
+            SaveLastContainer(path);
+            SetStatus($"ESOX 磁盘：{info.FormatLabel} · {info.SizeLabel}");
+            var window = new EsoXtsDiskWindow(path, info) { Owner = this };
+            window.ShowDialog();
+            SetStatus("就绪");
+        }
+        catch (Exception ex)
+        {
+            UiMessageBox.Show(this, "无法打开 ESO2/ESO3 磁盘：\n" + ex.Message,
+                "ESO Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
 
     private async Task OpenStandaloneVhdAsync(string path)
     {
@@ -422,6 +508,13 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnNewEsoXtsDisk(object sender, RoutedEventArgs e)
+    {
+        if (!await ConfirmDiscardOrSaveAsync()) return;
+        var dialog = new NewEsoXtsDiskWindow { Owner = this };
+        if (dialog.ShowDialog() == true && !string.IsNullOrEmpty(dialog.CreatedPath))
+            await OpenEsoXtsDiskAsync(dialog.CreatedPath);
+    }
 
     private void MountVirtualDirectory(string esoPath, string key)
     {
@@ -509,7 +602,12 @@ public partial class MainWindow : Window
         RefreshButton.IsEnabled = true;
 
         Title = $"{info.ContainerName} — ESO Studio";
-        StatusRight.Text = (CanWrite ? "写入" : "只读") + " · ESO-SC/1";
+        StatusRight.Text = (CanWrite ? "写入" : "只读") + " · ESO-SC/1" +
+                           (EsoKernelDriver.IsRunning()
+                               ? ""
+                               : EsoKernelDriver.IsInstalled()
+                                   ? " · 内核驱动未运行（功能受限）"
+                                   : " · 内核驱动未安装（功能受限）");
         TreeSummary.Text = $"共 {info.EntryCount} 个文件 · 卷大小 {FormatBytes(info.PlainLength)}";
         await RestartApiAsync();
 
@@ -1439,6 +1537,24 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnProtectionSettings(object sender, RoutedEventArgs e)
+    {
+        var window = new ProtectionWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void OnBackgroundStatus(object sender, RoutedEventArgs e)
+    {
+        if (Application.Current is App app)
+            app.ShowBackgroundStatus();
+    }
+
+    private void OnDriverManager(object sender, RoutedEventArgs e)
+    {
+        var window = new DriverManagerWindow { Owner = this };
+        window.ShowDialog();
+        RefreshDriverStatus();
+    }
 
     private void OnOpenVirtualMount(object sender, RoutedEventArgs e)
     {
@@ -1809,7 +1925,8 @@ public partial class MainWindow : Window
 
     private void OnDrop(object sender, DragEventArgs e)
     {
-        if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0 &&
+            EsoXtsFormatDetector.IsKnownExtension(files[0]))
             _ = OpenContainerAsync(files[0]);
     }
 
@@ -1849,6 +1966,13 @@ public partial class MainWindow : Window
     private async void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         App.LogLifecycle($"main closing enter dirty={_dirty} canWrite={CanWrite} session={_session is not null}");
+        // GUI 与后台授权合并后：驱动运行时关闭主窗口不结束进程，而是缩到托盘继续处理授权。
+        if (Application.Current is App app && app.TryHideMainWindowToTray(this))
+        {
+            e.Cancel = true;
+            App.LogLifecycle("main closing cancelled for tray");
+            return;
+        }
 
         if (_dirty && CanWrite)
         {

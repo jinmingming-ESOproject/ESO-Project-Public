@@ -2,7 +2,7 @@
 
 [English](../en/protocol.md) | **简体中文**
 
-协议名：`eso-sc/1`。
+协议名：`eso-sc/1`。ESO 2.0 保留下文经典 `.eso` 宿主协议，并增加供 ESO2/ESO3 容器使用的 `EsoXtsDisk` IOCTL 与授权协议。
 
 本协议不替代 TLS，而是在 TLS 之上增加应用级身份绑定和加密帧，防止本机其他进程连接宿主端口、伪造请求或重放旧帧。
 
@@ -172,3 +172,29 @@ WinFsp 虚拟目录是 Studio 进程内的第二条读取路径，不经过宿�
 - 协议版本固定为 `eso-sc/1`；`proto` 不匹配立即断开。
 - 客户端与宿主版本字段仅用于诊断，不参与协议协商。
 - 新增帧类型应使用未占用数值，未知类型应返回不支持错误。
+## 9. EsoXtsDisk IOCTL 与授权协议
+
+ESO2/ESO3 容器通过 EsoXtsDisk WDM 内核总线驱动挂载，不使用 PE 宿主协议。Studio 打开 `\\.\EsoXtsDisk` 并交换固定布局缓冲区：
+
+| IOCTL | 用途 |
+| --- | --- |
+|  0x00226410 Protection Get | 查询保护级别、白名单数量、拒绝读写计数 |
+|  0x0022E414 Protection Set | 为已附加槽位设置保护级别 |
+|  0x0022E418 Policy Add | 添加进程策略条目（映像路径、访问掩码、可选只读标志） |
+|  0x0022A41C Policy Clear | 清空策略列表 |
+|  0x00226420 Auth Query | 获取下一个待处理授权请求 |
+|  0x0022E424 Auth Respond | 提交指定请求 ID 的允许/拒绝决定 |
+
+授权请求字段：设备路径、请求 ID、进程 ID、访问掩码、保护级别、标志、待处理数量、映像名。响应为 16 字节固定结构，含请求 ID 与决定。保护状态结构 40 字节，策略条目 528 字节，授权信息 552 字节。
+
+驱动本身不弹窗。当 L1–L4 读保护拦截访问时，请求进入队列，Studio 的 AuthCoordinator 显示提示、应用白名单决策并写回响应。驱动运行期间关闭 Studio 主窗口时，后台授权宿主继续驻留托盘以应答挂起请求。
+
+### 9.1 .esokey 密钥信封
+
+- 信封内含 32 字节 DEK、key ID 与基于密码的保护，不包含容器数据。
+- 导入时使用目标容器的 key check 校验解密后的 DEK（ValidateKey）。
+- 二维码导出对信封编码；EsokeyQrDecoder 从二维码图片中提取。
+
+### 9.2 无驱动导出路径
+
+DriverlessExportWindow 使用 XtsBlockDevice.OpenReadOnly（ESO2）或 Eso3BlockDevice.OpenReadOnly（ESO3）在用户态直接解密扇区。该模式不启用内核驱动的保护级别、白名单与授权队列；导出的明文不再受容器保护。

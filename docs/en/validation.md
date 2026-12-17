@@ -11,13 +11,14 @@
 | Guest OS | Windows 10 x64 |
 | Target frameworks | `net9.0`, `net9.0-windows` |
 | SDK used for reproduction | .NET SDK 10.0.101 |
-| PowerShell | Windows PowerShell 5.1-compatible scripts |
+| Kernel driver | `EsoXtsDisk` WDM kernel bus driver (source/build on `v2-driver`), test-signed locally when enabled |
+| QCOW2 tool | `qemu-img.exe`, passed through `ESO_QEMU_IMG` for tests |
 
 ## Release build
 
 | Project | Configuration | Result |
 | --- | --- | --- |
-| `src\Eso.Studio\Eso.Studio.csproj` | Release, x64 | 0 warnings, 0 errors |
+| `src\Eso.Studio\Eso.Studio.csproj` | Release, x64, warnings as errors | 0 warnings, 0 errors |
 
 ## Automated tests
 
@@ -25,26 +26,33 @@ Run from the repository root:
 
 ```powershell
 dotnet test tests\Eso.Tests\Eso.Tests.csproj -c Release --nologo
+$env:ESO_QEMU_IMG = "<path to qemu-img.exe>"
+dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 ```
 
-| Test project | Result |
-| --- | --- |
-| `tests\Eso.Tests` | 18 passed, 0 failed |
+| Test project | Result | Notes |
+| --- | --- | --- |
+| `tests\Eso.Tests` | 18 passed, 0 failed | Classic container, ISO/VHD/VHDX, virtual index, host protocol tests |
+| `tests\Eso.Studio.Tests` | 26 passed, 0 failed | Driverless export, export target policy, esokey layout, qemu-img locator/runner; QCOW2 tests need `ESO_QEMU_IMG` |
 
-Coverage summary: read/write key roles and wrong-key rejection, UiSpec manifest stored outside payload, ISO roundtrip and streaming ISO pack/write, VHD/VHDX header/BAT/atomic-replace behavior, random-access virtual index, and host-protocol roundtrip including host-defined UI fields.
+Coverage summary: classic key roles, ISO/VHD/VHDX payloads and host protocol (`Eso.Tests`); Studio driverless export layout, export target policy, VHD/VHDX/sparse RAW/QCOW2 export planners and runners, `.esokey` dialog layout, and `qemu-img` locator/runner (`Eso.Studio.Tests`).
 
 ## Functional checks
 
 | Area | Method | Result |
 | --- | --- | --- |
-| Studio release build | `dotnet build -c Release -p:Platform=x64` | Passed |
-| Classic container, ISO and VHD/VHDX tests | `Eso.Tests` | Passed |
-| VHD dynamic container | `Eso.Tests` | Passed |
-| ISO container, COW write layer, stream-iso mode | `Eso.Tests` | Passed |
-| Random-access virtual index and host protocol | `Eso.Tests` | Passed |
-| Manager key and recovery key UI | Manual Studio check | Not part of automated tests |
+| Studio Release build | `dotnet build -c Release -p:Platform=x64 -warnaserror` | Passed |
+| Classic container create/open/save | `Eso.Tests` + manual Studio | Passed |
+| ESO2/ESO3 create, header parse, XTS read/write | Manual VM check with Studio | Not covered by current automated suite |
+| Driverless export: VHD/VHDX/IMG/QCOW2 planning and QCOW2 conversion | `Eso.Studio.Tests` | Passed |
+| `.esokey` export/import dialog layout | `Eso.Studio.Tests` | Passed |
+| Kernel driver attach/detach and real SCSI I/O | Manual VM check with `EsoXtsDisk` | Depends on test signing and secure boot state |
+| L1–L4 protection prompts and authorization queue | Manual VM check | Feature-level verification in VM |
+| Persistent mount after logon | Manual VM check with scheduled task | Confirmed restore after user logon |
+| GUI rendering and DPI/layout | Manual Studio check | Not fully automated |
 
 ## Notes
 
-- Validation covers the ESO 1.0 source tree on the `main` branch only. ESO 2.0, the driver package, and UltraZip are validated separately on the `v2`, `v2-driver`, and `ultrazip` branches.
-- GUI interaction, WinFsp installation, and real disk-mount operations depend on the host configuration and are listed as manual checks where not covered by unit tests.
+- Kernel driver verification requires a disposable test VM with test signing enabled. Do not install a self-signed kernel driver on production machines.
+- GUI automation is limited to layout/XAML and helper tests; interactive dialogs, UAC prompts, disk management, and real reboot flows are manual checks.
+- Validation covers the ESO 2.0 source tree on the `v2` branch only; classic 1.0, UltraZip, and the standalone driver package are validated separately on the `main`, `ultrazip`, and `v2-driver` branches.

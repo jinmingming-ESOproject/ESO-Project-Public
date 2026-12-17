@@ -2,79 +2,123 @@
 
 **English** | [简体中文](../zh/user-guide.md)
 
-## 1. Build and launch
+## 1. Requirements
 
-ESO 1.0 is a source edition for Windows 10/11 x64. Build it with .NET SDK 9:
+- Windows 10/11 x64.
+- .NET SDK 9 to build from source (the release installer is self-contained).
+- Administrator rights only for installing drivers or file associations.
+- WinFsp 2.x for classic `.eso` virtual-folder mounts; `qemu-img.exe` (bundled under `redist` in the unified package) for QCOW2 export.
+- Test signing enabled and Secure Boot disabled only if you choose to install the self-signed `EsoXtsDisk` kernel driver.
 
-```powershell
-dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
-dotnet build src\Eso.Cli\Eso.Cli.csproj -c Release
-```
-
-Run `Eso.Studio.exe` to open the graphical client, or use the built `eso` CLI for scripted operations. The container host template is built from `src\Eso.Host\Eso.Host.csproj`.
-
-## 2. Create or open a container
+## 2. Classic `.eso` containers
 
 1. Click **New container**.
-2. Choose the payload type:
-   - **VHD / VHDX** — dynamic virtual disk; set capacity and create.
-   - **ISO** — select a source folder and optionally enable the COW write layer and low-memory streaming ISO mode.
-3. Provide a read key and a write key (they must differ). A recovery key is optional; it can be generated from mouse-path sampling and is read-only.
-4. Keep the `Eso.Host.exe` host template available. For CLI creation, pass `--stub <Eso.Host.exe>` if the template is not next to the tool.
-5. After creation, the client opens the container. For VHD/VHDX, initialize and format the disk in Windows Disk Management if needed, then refresh.
+2. Choose an ISO source folder or a dynamic VHD/VHDX disk; set capacity if applicable.
+3. Enter a read key and a different write key; optionally generate a mouse-path recovery key.
+4. Open the container with a key:
+   - Read key: browse, preview, export.
+   - Write key: import, create, rename, delete, and **Save to ESO**.
+5. Virtual folder: mount the read-only WinFsp directory `<container>.eso.files`; writes are rejected by design.
+6. Save repacks the volume and atomically replaces the `.eso`; the running host is launched from a copied host prefix.
 
-## 3. Keys and roles
+## 3. ESOX disks: ESO2 / ESO3
 
-| Key | Capabilities |
-| --- | --- |
-| Read key | List, preview, export files; write actions are rejected |
-| Write key | Import, create, rename, delete, and save back to `.eso` |
-| Recovery key | Read-only recovery if read/write keys are lost |
+### 3.1 Create
 
-All keys unwrap the same data encryption key; role separation is enforced by the host and Studio software layer. Store recovery files separately from the container.
+1. Click **New ESOX disk**.
+2. Choose format:
+   - **ESO2** — 32-bit LBA, `.eso2`, practical capacity up to 2 TiB.
+   - **ESO3** — 64-bit LBA, `.eso3`, for larger disks.
+3. Set capacity, sector size (default 4096; 512/4096 recommended for Windows formatting), and block size (default 1 MiB).
+4. A random 32-byte DEK is generated. Save it or export it as a `.esokey` key file or QR code; losing the DEK loses the disk.
+5. The container is created sparse: only headers and allocation table are written; data blocks are allocated on demand.
 
-## 4. Main window
+### 3.2 Open, attach, and format
 
-- Folder tree on the left, content preview and editor on the right.
-- Preview supports Markdown, text, CSV, images, audio/video, and HTML according to the client preview handlers.
-- Import/export, rename, delete, and **Save to ESO** require a write key.
-- Saving repacks the volume and atomically replaces the original `.eso`; the running host is launched from a copied host prefix, so replacement is safe.
+1. Click **Open container** or drag `.eso2` / `.eso3` / `.esox` into the window.
+2. The dialog shows format, LBA width, capacity, sector size, block size, and sparse status.
+3. Enter the 64-hex-character DEK, or load a `.esokey` file / QR image, then click **Mount disk**.
+4. If the disk is new, open **Disk Management**, initialize it (GPT or MBR), create and format a volume.
+5. The disk appears as a normal SCSI disk under `ROOT\SYSTEM\0001`. Detach with **Unmount**; use **Unmount PDO** if the device node must be removed from the device tree.
 
-## 5. Virtual folder (WinFsp)
+### 3.3 Kernel driver installation
 
-- A read-only virtual directory can be mounted under `<container>.eso.files` without assigning a drive letter.
-- Reads are served through `EsoRandomAccessVolume` with on-demand AES-GCM decryption and a bounded block cache; the full plaintext image is not materialized.
-- Write operations on the virtual folder are rejected with a write-protected error. To edit, use Studio and save back to `.eso`.
-- WinFsp 2.x must be installed for this feature.
+The installer copies the unsigned driver to `<install dir>\driver\xts\unsigned` only; it does **not** copy to `System32\drivers` or create a service. To enable mounting:
 
-## 6. Local API
+1. Back up important data. Prefer a test machine or VM.
+2. Enable test signing (`bcdedit /set testsigning on`) and disable Secure Boot in UEFI if required; reboot.
+3. In Studio open **ESO2 / ESO3 Disk → Enable driver manually**, or run `driver\xts\install-xts-driver.ps1` as administrator.
+4. The script generates or reuses a local certificate `CN=ESO Studio Local Driver`, signs the driver, copies it to `System32\drivers`, creates the `EsoXtsDisk` service, and starts it.
 
-Studio exposes a loopback-only local HTTP API on `127.0.0.1:45800` (falling back to `45801–45811`) while a container is unlocked. Requests require both `X-ESO-Api-Key` (installation API key stored in `data\api-key.txt` inside the application directory) and `X-ESO-User-Key` (the container key).
+Warnings:
 
-Endpoints: `GET /health`, `GET /v1/volume`, `GET /v1/list`, `GET /v1/read`, `PUT /v1/write`, `POST /v1/mkdir`, `POST /v1/delete`, and `POST /v1/save`. Write endpoints require a write role.
+- The driver is self-signed, not signed by Microsoft or a public CA. Signature presence does not prove absence of bugs or malicious code; the driver runs with kernel privileges.
+- Test signing lowers boot integrity and allows other test-signed drivers to load.
+- If the system fails to boot, use WinRE/Safe Mode to disable and delete the service (see the driver README recovery steps).
+- To remove: `sc.exe stop EsoXtsDisk` may return 1052 (no hot stop); set the service to disabled, reboot, then delete.
 
-## 7. Command-line interface
+### 3.4 Read protection levels and authorization
+
+Studio exposes L1–L4 read protection for attached ESOX disks. Levels control how reads by other processes are handled: allowed, prompted, or denied. When a request is blocked, the driver queues an authorization request; Studio shows a prompt and records an allow/deny decision and optional whitelist entry. Closing the Studio window while the driver is running keeps the background authorization host in the tray.
+
+The driverless export mode does not load the driver and therefore does not apply L1–L4 protection, whitelists, or authorization prompts.
+
+### 3.5 Persistent mount after logon
+
+1. In the ESO2/ESO3 window, check **Auto-mount after restart**.
+2. The DEK and mount options are stored for the current user with DPAPI.
+3. A per-user scheduled task runs `Eso.Studio.exe --persist-mount` at logon with highest privileges, starts the driver, and re-attaches registered containers without a window.
+4. Unchecking removes the persistent entry and task; **Unmount** detaches only the current session.
+5. This restores volumes after user logon, not before logon or during lock screen.
+
+### 3.6 `.esokey` key files and QR codes
+
+- Export from the new-disk dialog or key management: the envelope is protected by a user-supplied password and contains the DEK and key ID.
+- Import by file or QR image; Studio decrypts the envelope and validates the DEK against the container key check.
+- Store key files separately from containers and never place them together in backups accessible to others.
+
+### 3.7 Driverless emergency export
+
+When the driver is missing or cannot load, **Driverless read-only decrypt** decrypts sectors in user mode:
+
+- Whole-volume export: ESO2 with 512-byte sectors defaults to dynamic VHD; ESO2 with 4096-byte sectors and ESO3 default to VHDX; IMG and QCOW2 are also available. Unsupported sector sizes export only to IMG/QCOW2.
+- IMG/QCOW2 export creates a `.meta.json` sidecar recording virtual size, logical/physical sector size, block size, source container, and creation time. QCOW2 uses bundled `qemu-img.exe` in two stages (RAW, then conversion) and does not preserve ESOX sector semantics without the sidecar.
+- Export requires extra space (~2× allocated blocks for QCOW2 plus 64 MiB); FAT32 is rejected, and IMG requires NTFS/ReFS.
+- Exported plaintext is no longer protected by ESO and is not subject to L1–L4 policy.
+
+## 4. Local API
+
+Studio runs a loopback-only HTTP API on `127.0.0.1:45800` (falling back to `45801–45811`) while a classic container is unlocked. Requests need `X-ESO-Api-Key` (from `<app dir>\data\api-key.txt`) and `X-ESO-User-Key`. Endpoints: `GET /health`, `/v1/volume`, `/v1/list`, `/v1/read`, `PUT /v1/write`, `POST /v1/mkdir`, `/v1/delete`, `/v1/save`.
+
+## 5. Command-line interface
 
 ```text
-eso create  --source <directory> --out <file.eso> --read-key <key> --write-key <key>
+eso create  --source <dir> --out <file.eso> --read-key <key> --write-key <key>
             [--recovery-key <key>] [--stub <Eso.Host.exe>] [--label <label>]
-            [--iterations <count>] [--ui <ui.json>] [--write-layer] [--stream-iso]
+            [--iterations <n>] [--ui <ui.json>] [--write-layer] [--stream-iso]
 eso create-image --out <file.eso> --size-mb <64-2048> --read-key <key> --write-key <key>
             [--vhdx] [--recovery-key <key>] [--stub <Eso.Host.exe>] [--label <label>]
             [--ui <ui.json>]
-eso info    <file.eso>
-eso verify  <file.eso> --key <key>
-eso extract <file.eso> --key <key> --out <directory>
+eso info <file.eso> | verify <file.eso> --key <key> | extract <file.eso> --key <key> --out <dir>
 eso decrypt <file.eso> --key <key> --out <file.iso|file.vhd|file.vhdx>
 ```
 
-`extract` expects an ISO payload; for VHD/VHDX containers use `decrypt` to obtain the disk image.
+The CLI addresses classic `.eso` containers. ESO2/ESO3 disks are created through Studio (or its XTS libraries); driverless export is available from the Studio dialog.
 
-## 8. Known limits
+## 6. Editions and data locations
 
-- Host protocol reads are limited to 8 MB per file; larger Studio reads use `Materialize`.
-- ISO volume limit is 1.5 GB; single file limit is 2 GB; single write limit is 16 MB.
-- ISO without a write layer stays read-only even with a write key.
-- Virtual folders are read-only.
-- Unlock roles are software-enforced; read and write keys unwrap the same DEK.
-- Only open containers from trusted sources, especially if a container defines a `mode=host` UI manifest.
+- Unified edition includes ISO/VHD/VHDX/ESO2/ESO3 and ESOX mounting in one client.
+- Older A/B/C edition installers exist in `installer` for image, writable, and read-only builds; see [Unified Edition](unified-edition.md) for differences.
+- `data\` inside the application directory stores recent container path, API key, authorization whitelist, persistent mount entries, and driver risk acknowledgment. Remove it before handing over a machine.
+
+## 7. Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| Driver not installed / limited | Install manually as in section 3.3; confirm test signing reboot took effect. |
+| `0xC0000428` on driver load | Signature/test signing not ready; do not force load. |
+| Driver window reports service marked for deletion | Reboot, then repair/install. |
+| Disk attached but no disk in Disk Management | Check root bus state; Studio repairs `ROOT\SYSTEM\0001` with `pnputil /restart-device` when disabled. If still missing, unmount PDO, reboot, retry. |
+| `sc stop` returns 1052 | No hot stop control; disable start type, reboot, then delete/reinstall. |
+| Wrong `.esokey` or QR | Verify password, QR image quality, and that the key belongs to this container. |
+| Export fails with insufficient space | Free space (QCOW2 needs roughly twice allocated blocks plus 64 MiB) and use NTFS/ReFS for IMG. |

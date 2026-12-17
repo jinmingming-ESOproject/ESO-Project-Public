@@ -19,11 +19,19 @@ public static class EsoStudioPaths
     public static string LogDirectory => Path.Combine(BaseDirectory, "logs");
     public static string RuntimeDirectory => Path.Combine(BaseDirectory, "runtime");
     public static string RedistDirectory => Path.Combine(BaseDirectory, "redist");
+    public static string QemuImgPath => Path.Combine(RedistDirectory, "qemu-img.exe");
 
     public static string LanguageFile => Path.Combine(BaseDirectory, "language.txt");
     public static string LastContainerFile => Path.Combine(DataDirectory, "last-container.txt");
     public static string StartupLogFile => Path.Combine(LogDirectory, "startup-error.log");
     public static string ApiKeyFile => Path.Combine(DataDirectory, "api-key.txt");
+    public static string AuthWhitelistFile => Path.Combine(DataDirectory, "auth-whitelist.json");
+    public static string PersistentMountFile => Path.Combine(DataDirectory, "persistent-mounts.json");
+    public static string AuthLogFile => Path.Combine(LogDirectory, "auth-agent.log");
+    public static string PersistentMountLogFile => Path.Combine(LogDirectory, "persistent-mount.log");
+    public static string DriverInstallLogFile => Path.Combine(LogDirectory, "driver-install.log");
+    public static string DriverlessExportLogFile => Path.Combine(LogDirectory, "driverless-export.log");
+    public static string QemuImgLogFile => Path.Combine(LogDirectory, "qemu-img.log");
     public static string CowFallbackDirectory => Path.Combine(RuntimeDirectory, "cow");
     public static string MountFallbackDirectory => Path.Combine(RuntimeDirectory, "mounts");
 

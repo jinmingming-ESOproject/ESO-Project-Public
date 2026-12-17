@@ -1,0 +1,74 @@
+<Window x:Class="Eso.Studio.Dialogs.DriverInstallGuardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="安装自签名驱动前的检查"
+        Width="760" Height="700" MinWidth="640" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Background="#F7F9FC" FontFamily="Microsoft YaHei UI">
+    <Grid Margin="26,20,26,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="不能继续安装：系统还没有准备好接受自签名驱动"
+                       FontSize="22" FontWeight="SemiBold" Foreground="#B42318" TextWrapping="Wrap" />
+            <TextBlock Margin="0,7,0,0" Foreground="#6B7A8C" FontSize="12" TextWrapping="Wrap"
+                       Text="安装包里的 EsoXtsDisk.sys 是未签名文件；Studio 会在本机生成自签证书并签名。这个动作必须先在测试模式下完成，否则内核会拒绝加载。" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Margin="0,14,0,0" Padding="14" CornerRadius="8"
+                Background="#FDECEA" BorderBrush="#F04438" BorderThickness="1">
+            <StackPanel>
+                <TextBlock x:Name="ReasonText" Foreground="#B42318" FontSize="13" FontWeight="SemiBold"
+                           TextWrapping="Wrap" Text="正在检查测试签名和 Secure Boot…" />
+                <TextBlock Margin="0,8,0,0" Foreground="#7A271A" FontSize="12" TextWrapping="Wrap"
+                           Text="未开启测试模式时，刚签好的驱动会被 Windows 内核代码完整性拒绝。常见结果是驱动启动失败、错误 0xC0000428（Windows 无法验证数字签名）；如果驱动在启动阶段加载，可能直接蓝屏、反复重启或无法进入系统。" />
+                <TextBlock Margin="0,7,0,0" Foreground="#7A271A" FontSize="12" TextWrapping="Wrap"
+                           Text="这不是“安装失败”这么简单：蓝屏发生在内核里，Studio 和普通卸载程序都不一定能运行。请先确认下面的恢复方式你能接受，再继续。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Margin="0,12,0,0" Padding="14" CornerRadius="8"
+                Background="White" BorderBrush="#DCE3EB" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="如果已经蓝屏 / 无法启动，按顺序处理" FontSize="14"
+                               FontWeight="SemiBold" Foreground="#12324F" />
+                    <TextBlock Margin="0,8,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="1. 强制关机，再开机；连续中断启动 3 次进入 Windows 恢复环境（WinRE）。能进系统时，也可以按住 Shift 点“重启”进入高级启动。" />
+                    <TextBlock Margin="0,4,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="2. WinRE → 高级选项 → 启动设置 → 重启 → 按 4 或 5 进入安全模式。安全模式默认不加载第三方内核驱动。" />
+                    <TextBlock Margin="0,4,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="3. 进入桌面后，优先打开 Studio → 驱动管理 → 停止/卸载驱动；也可以管理员 PowerShell 执行下面的命令。命令执行后重启，服务会消失。" />
+                    <TextBox Margin="0,6,0,0" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                             Background="#F8FAFC" BorderBrush="#DCE3EB" TextWrapping="NoWrap"
+                             Text="sc.exe stop EsoXtsDisk&#x0a;sc.exe config EsoXtsDisk start= disabled&#x0a;sc.exe delete EsoXtsDisk" />
+                    <TextBlock Margin="0,8,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="4. 如果安全模式仍然蓝屏（驱动在启动阶段加载），在 WinRE 命令提示符执行下面的命令，先让系统能进桌面，再按第 3 步卸载。它只是临时恢复手段，不是长期方案。" />
+                    <TextBox Margin="0,6,0,0" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                             Background="#F8FAFC" BorderBrush="#DCE3EB" TextWrapping="NoWrap"
+                             Text="bcdedit /set {default} testsigning on" />
+                    <TextBlock Margin="0,8,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="5. 如果 Secure Boot 开着，先在 UEFI 关闭 Secure Boot（仅限测试机），或改用正式签名驱动；关闭 Secure Boot 会降低启动完整性，必须理解这个代价。" />
+                    <TextBlock Margin="0,8,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="6. 驱动卸载后，可在 certlm.msc 的“受信任的根证书颁发机构 / 受信任的发布者”中删除 CN=ESO Studio Local Driver 自签证书。私钥只在本机；确认不再需要再删。" />
+                    <TextBlock Margin="0,8,0,0" Foreground="#42566B" FontSize="12" TextWrapping="Wrap"
+                               Text="7. 如果连安全模式和 WinRE 都进不了系统，最后手段是在 WinRE 命令提示符离线加载 SYSTEM 注册表，把 EsoXtsDisk 服务的 Start 改为 4，或删除该服务键。这个步骤需要熟悉离线注册表操作的用户执行。" />
+                    <TextBlock Margin="0,10,0,0" Foreground="#8A5A00" FontSize="12" TextWrapping="Wrap"
+                               Text="以上步骤只用于本机测试环境。不要在生产机、办公室机器或没有恢复介质的重要电脑上尝试自签名内核驱动。" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="OpenTestSigningButton" Content="去开启测试模式" Width="150" Height="34"
+                    Click="OnOpenTestSigning" Visibility="Collapsed" />
+            <Button Content="返回驱动管理" Width="120" Height="34" Margin="8,0,0,0"
+                    Click="OnClose" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

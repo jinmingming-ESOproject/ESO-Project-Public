@@ -1,75 +1,77 @@
-# ESO 1.0 — Classic `.eso` Encrypted Container
+# ESO 2.0 — Optimized Edition
 
 **English** | [简体中文](README.zh-CN.md)
 
-Version: **1.0.0**
+> **Branch:** `v2` is branched from `main` (ESO 1.0) and keeps ESO 2.0 at the repository root. The standalone `EsoXtsDisk` driver source and build package live on the `v2-driver` branch.
 
-ESO is a Windows research project for self-contained encrypted disk containers. The `main` branch is the root version, ESO 1.0: the classic `.eso` container features that remain after removing the ESOX container implementation that belongs to ESO 2.0. It is derived from the 2.0.1 source tree by removing ESOX-specific modules and entry points.
+ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the ESO encrypted container system. It keeps the classic `.eso` container and adds the ESOX disk family, Windows kernel disk driver integration, key envelopes, driverless export, and logon-time persistent mounts.
 
 ## Branch layout
 
 | Branch | Role |
 | --- | --- |
-| `main` (default) | **ESO 1.0** classic `.eso` container (this branch) |
+| `main` (default) | **ESO 1.0** classic `.eso` container |
 | `ultrazip` | **UltraZip** entertainment project, branched from `main` |
-| `v2` | **ESO 2.0** optimized edition, branched from `main` |
-| `v2-driver` | **EsoXtsDisk** driver package, branched from `v2` |
+| `v2` | **ESO 2.0** optimized edition (this branch), branched from `main` |
+| `v2-driver` | **EsoXtsDisk** driver source and build package, branched from `v2` |
 
-Each branch keeps its own project at the repository root. The earlier single-branch tree is preserved at tag `archive/pre-branch-split`.
+> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. It has been removed from this branch and is retained only on `main` for historical reference. Building or using ESO 2.0 does not require a WDK toolchain; the standalone driver package is maintained on `v2-driver`.
 
-> **WDK status: deprecated.** The legacy WDK/EsoDisk driver track is deprecated and unsupported. Its source is retained under `driver/` for historical reference only; no WDK toolchain is required to build or use ESO 1.0.
+## Directory layout
 
-## What is included
+| Path | Contents |
+| --- | --- |
+| `src/Eso.Core` | Classic ESO format, key roles, AES-256-GCM chunks, VFS index, random-access volume |
+| `src/Eso.Protocol` | Host/client TLS + ECDH handshake and AES-GCM frames |
+| `src/Eso.Payload.Iso` | ISO9660 + Joliet payload support |
+| `src/Eso.Payload.Vhd` | Dynamic VHD/VHDX payload support |
+| `src/Eso.Runtime` | Host session launch and executable-prefix runtime copy |
+| `src/Eso.Host` | Local host executable embedded in classic `.eso` files |
+| `src/Eso.Cli` | Classic container command-line tool |
+| `src/Eso.Studio` | WPF Studio client, XTS block devices, EsoXtsDisk client, exports, local API |
+| `driver/` | `EsoXtsDisk` installer script and package layout; driver source/build scripts are on `v2-driver` (unsigned binaries are not stored in this branch) |
+| `installer/` | Inno Setup scripts for unified and specialized editions |
+| `tools/` | Build, file association and persistent-mount scripts |
+| `tests/` | `Eso.Tests` (18 tests) and `Eso.Studio.Tests` (26 tests) |
+| `docs/en`, `docs/zh` | Bilingual technical documentation |
 
-- Container layout: executable host + 64 KB reserved area + 320-byte payload header + AES-256-GCM chunks + 32-byte footer locator.
-- Payloads: ISO9660/Joliet images with an optional copy-on-write layer, and dynamic VHD/VHDX images.
-- Modules: `Eso.Core`, `Eso.Host`, `Eso.Protocol`, `Eso.Runtime`, `Eso.Payload.Iso`, `Eso.Payload.Vhd`, `Eso.Cli`, and the classic `Eso.Studio` WPF client.
-- Classic client features: open/create `.eso`, unlock with read or write keys, folder tree, preview, import/export/rename/delete, save back to `.eso`, WinFsp read-only virtual folder, VHD/VHDX preview, and the local read-only API (`EsoApiServer`).
-- Tests: `tests/Eso.Tests` (18 tests).
-- Driver reference: early classic `driver/EsoDisk` source and scripts (historical only; deprecated, not installed automatically by Studio).
+## What 2.0 adds over 1.0
 
-## What is not included
+- **ESOX disks:** raw XTS block containers — ESO2 (`.eso2`, 32-bit LBA) and ESO3 (`.eso3`, 64-bit LBA), associated as `.esox`. They are sparse, thin-provisioned, and decrypted by `XtsBlockDevice` / `Eso3BlockDevice` or the kernel driver.
+- **`EsoXtsDisk` driver integration:** WDM kernel bus driver exposing attached containers as SCSI disks, with L1–L4 read protection and an authorization queue answered by Studio. Its source and build script live on `v2-driver`; the unsigned package is supplied separately under `driver\xts\unsigned` for installation.
+- **`.esokey`:** password-protected key envelopes (file or QR code) carrying the DEK and key ID.
+- **Driverless export:** user-mode read-only decryption to VHD, VHDX, sparse IMG, or QCOW2 with `.meta.json` sidecar.
+- **Persistent mounts:** DPAPI-protected per-user entries restored by an AtLogOn task (`Eso.Studio.exe --persist-mount`).
+- **Host-prefix launch optimization:** `EsoSessionHost` copies only the executable host prefix into a per-session runtime directory and passes the original `.eso` as `--eso`, so the 4.86 GB-scale data file is read by offset as ordinary data and can be atomically replaced on save. Windows never maps the overlay as executable image.
 
-ESOX raw-disk containers (`.eso2`, `.eso3`, `.esox`, `.esokey`), the `EsoXtsDisk` driver package, driver manager, read-protection authorization, persistent mounts, and driverless read-only export belong to ESO 2.0 on the `v2` and `v2-driver` branches.
+## Build and tests
 
-## Build and test
-
-Requirements: Windows 10/11 x64 and .NET SDK 9. From the repository root:
+Requires Windows 10/11 x64 and .NET SDK 9. From the repository root:
 
 ```powershell
 dotnet build src\Eso.Studio\Eso.Studio.csproj -c Release -p:Platform=x64
-dotnet test  tests\Eso.Tests\Eso.Tests.csproj -c Release
+dotnet test tests\Eso.Tests\Eso.Tests.csproj -c Release --nologo
+$env:ESO_QEMU_IMG = "<path to qemu-img.exe>"
+dotnet test tests\Eso.Studio.Tests\Eso.Studio.Tests.csproj -c Release --nologo
 ```
 
-Validation environment: **VMware Workstation 17.5.1** (virtual hardware version **21**), guest **Windows 10 x64**. Studio release build: 0 warnings, 0 errors. `Eso.Tests`: 18/18 passed. See `docs/en/validation.md` for scope and limitations.
+See `docs/en/build-and-install.md` for build, installer creation, driver package placement, and third-party runtime requirements.
 
-## Directory map
+## Validation
 
-```text
-src/Eso.Core           Format, encryption, VFS, container reader, writer
-src/Eso.Protocol       Host protocol, TLS, ECDH, encrypted frames, host-prefix launcher
-src/Eso.Payload.Iso    ISO9660/Joliet reader/writer and index
-src/Eso.Payload.Vhd    Dynamic VHD/VHDX creation and attachment
-src/Eso.Runtime        Create, mount, and save orchestration
-src/Eso.Host           Embedded container host
-src/Eso.Cli            Command-line tool
-src/Eso.Studio         Classic WPF client (no ESOX entry points)
-tests/Eso.Tests        Classic container, protocol, index, and VHDX tests
-driver/                Historical, deprecated EsoDisk WDK driver sources and scripts
-docs/                  Bilingual documentation (en/ and zh/)
-branding/              Application icon
-```
+Validation environment: **VMware Workstation 17.5.1** (virtual hardware version **21**), guest **Windows 10 x64**, .NET SDK **10.0.101** building `net9.0` / `net9.0-windows` projects.
 
-## Documentation
+- Studio Release x64 build: 0 warnings, 0 errors (warnings as errors).
+- `Eso.Tests`: 18/18 passed.
+- `Eso.Studio.Tests`: 26/26 passed with `ESO_QEMU_IMG` configured.
+- Detailed scope and manual VM checks: `docs/en/validation.md` and `docs/zh/validation.md`.
 
-- [Architecture and format](docs/en/architecture.md)
-- [Protocol and keys](docs/en/protocol.md)
-- [User guide](docs/en/user-guide.md)
-- [Validation](docs/en/validation.md)
-- [License scope](LICENSING.md)
+## Security notes
+
+- ESO2/ESO3 mounting relies on a self-signed kernel driver requiring test signing; it lowers system trust and is intended for test machines or VMs only.
+- Container keys are held in memory while unlocked. Read/write role separation in classic containers is software-enforced over a shared DEK.
+- Containers with a `mode=host` UI manifest can display host-defined fields in the trusted unlock window; only open containers from sources you trust.
 
 ## License
 
-- General project content, documentation, user interfaces, tools, and tests: **MIT** (see `LICENSE`).
-- Core self-developed container encryption/integration algorithms and related protocol/driver modules: **GPL-3.0-only** (see `LICENSE-GPL-3.0`).
-- See `LICENSING.md` for path-by-path scope and notice notes.
+General UI, CLI, docs, tools, and tests: **MIT** (`LICENSE`). Core encryption/integration algorithms, protocol, driver install glue, and XTS code: **GPL-3.0-only** (`LICENSE-GPL-3.0`). See `LICENSING.md` for the path-by-path scope.

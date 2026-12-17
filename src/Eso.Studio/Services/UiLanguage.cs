@@ -107,6 +107,7 @@ public static class UiLanguage
         ("目标文件已存在，不会覆盖：\n", "The target file already exists and will not be overwritten:\n"),
         ("驱动安装失败：", "Driver installation failed: "),
         ("安装/修复驱动需要管理员权限。", "Administrator permission is required to install or repair the driver."),
+        ("已请求启动 EsoXtsDisk 驱动。", "A request to start the EsoXtsDisk driver has been sent."),
         ("单个文件超过 16MB 写入上限。", "A single file exceeds the 16 MB write limit."),
         ("只读密钥不能保存到容器。", "A read-only key cannot save changes to the container."),
         ("当前文件有未保存的修改，是否先写入卷？", "The current file has unsaved changes. Write them to the volume first?"),
