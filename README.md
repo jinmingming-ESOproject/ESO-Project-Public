@@ -6,6 +6,8 @@
 
 > **Documentation-only branch.** This public `v2-driver` branch intentionally contains Markdown documentation only. It does not contain driver source, headers, INF files, project files, build scripts, installation scripts, binaries, certificates, or build outputs. The implementation is maintained separately and is not distributed from this branch.
 
+> **This document covers the released `EsoXtsDisk` line only.** ESO 2.0 also has a private New Path Storport research line (`EsoXtsBus` KMDF virtual bus + `EsoXtsStorM1` Storport miniport, milestones M1/M2/M3). It has no `\\.\EsoXtsDisk*` control devices, no `0x0022xxxx` IOCTLs and no L1–L4 protection or authorization queue; its control plane is the miniport `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT. That line is not in the public repository and is not shipped; none of the device names, IOCTLs or protection model described here apply to it.
+
 ## Branch lineage
 
 ```text
