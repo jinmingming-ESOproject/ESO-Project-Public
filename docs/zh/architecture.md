@@ -69,7 +69,7 @@ payloadEnd  32 字节 EsoFooter 定位器（魔数 "ESOFTR01"）
 
 ## 4. `EsoXtsDisk` 驱动
 
-`EsoXtsDisk` 是 WDM 总线驱动，将已附加的 ESO2/ESO3 容器作为 SCSI 子磁盘挂到根总线（`ROOT\SYSTEM\0001`）下。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 通信：
+`EsoXtsDisk` 是 WDM 总线驱动：INF 安装根枚举设备 `Root\EsoXtsPdo`，由它创建 PnP 总线 FDO（`\Device\EsoXtsPdoBus`）；容器附加后生成磁盘 PDO（`FILE_DEVICE_DISK`，向存储栈上报 `BusTypeScsi`），由 `disk.sys` 接管为磁盘。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 通信：
 
 - 按容器路径与 DEK 执行 attach/detach，携带格式、只读标志与槽位
 - 保护级别与策略配置
@@ -77,6 +77,8 @@ payloadEnd  32 字节 EsoFooter 定位器（魔数 "ESOFTR01"）
 - 状态查询：magic 有效、已附加、密钥已设置、等待 detach
 
 驱动在内核态完成真实 XTS 扇区 I/O 并执行保护策略；弹窗、白名单与用户决策由 Studio 管理。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码、Visual Studio 工程与构建脚本另行分发；本分支使用放到 `driver\xts\unsigned\` 下的未签名包。驱动未经微软或公共 CA 签名，安装依赖本机自签证书与测试签名，会降低系统信任边界。仅建议在测试机或虚拟机使用。
+
+> **不要与新路径混淆：** 另有一条私有的 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，M1/M2/M3 里程碑）。它不在本仓库、不随发行版发布，也没有 `\\.\EsoXtsDisk*` 控制设备与 `0x0022xxxx` IOCTL；其控制面是 miniport 的 `SRB_IO_CONTROL` 和总线的 MOUNT/UNMOUNT。本节只描述发布线 `EsoXtsDisk`。
 
 ## 5. Studio 子系统
 

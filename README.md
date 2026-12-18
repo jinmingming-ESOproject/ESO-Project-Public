@@ -20,6 +20,8 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 
 > **WDK status: frozen (not deprecated).** The legacy WDK/EsoDisk driver is a frozen snapshot: no further updates are made, but it is not deprecated. It has been removed from this branch and is kept as a frozen reference on the `wdk-driver` branch (branched from `v2`) and in `main`'s `driver/` directory. Building or using ESO 2.0 does not require a WDK toolchain; the maintained `EsoXtsDisk` driver is documented on the public `v2-driver` branch and distributed separately.
 
+> **Driver line note (do not conflate):** ESO 2.0 releases use the WDM `EsoXtsDisk` listed above — control devices `\\.\EsoXtsDisk*`, PnP bus FDO `\Device\EsoXtsPdoBus` and disk PDOs, with `Root\EsoXtsPdo` as the INF root device. A separate **private research line** exists: the New Path Storport driver (`EsoXtsBus` KMDF virtual bus + `EsoXtsStorM1` Storport miniport, developed as milestones M1/M2/M3). It is not in this repository, is not shipped in any release, has no public source, and has no `\\.\EsoXtsDisk*` control devices or `0x0022xxxx` IOCTLs. The two ABIs must not be mixed.
+
 ## Directory layout
 
 | Path | Contents |
@@ -41,7 +43,7 @@ ESO 2.0 (version `2.0.1`, unified edition) is the current source edition of the 
 ## What 2.0 adds over 1.0
 
 - **ESOX disks:** raw XTS block containers — ESO2 (`.eso2`, 32-bit LBA) and ESO3 (`.eso3`, 64-bit LBA), associated as `.esox`. They are sparse, thin-provisioned, and decrypted by `XtsBlockDevice` / `Eso3BlockDevice` or the kernel driver.
-- **`EsoXtsDisk` driver integration:** WDM kernel bus driver exposing attached containers as SCSI disks, with L1–L4 read protection and an authorization queue answered by Studio. The public `v2-driver` branch contains redacted documentation only; driver source and build scripts are distributed separately. The unsigned package is supplied separately under `driver\xts\unsigned` for installation.
+- **`EsoXtsDisk` driver integration:** WDM kernel bus driver that wraps attached containers as disk PDOs (`FILE_DEVICE_DISK`, reporting `BusTypeScsi`) under the `Root\EsoXtsPdo` root-enumerated bus device, with L1–L4 read protection and an authorization queue answered by Studio. The public `v2-driver` branch contains redacted documentation only; driver source and build scripts are distributed separately. The unsigned package is supplied separately under `driver\xts\unsigned` for installation. The New Path Storport prototype is a different line; see the driver line note above.
 - **`.esokey`:** password-protected key envelopes (file or QR code) carrying the DEK and key ID.
 - **Driverless export:** user-mode read-only decryption to VHD, VHDX, sparse IMG, or QCOW2 with `.meta.json` sidecar.
 - **Persistent mounts:** DPAPI-protected per-user entries restored by an AtLogOn task (`Eso.Studio.exe --persist-mount`).

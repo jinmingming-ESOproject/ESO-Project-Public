@@ -20,6 +20,8 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 
 > **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动为冻结快照：不再更新，但并未弃置；它已从本分支移除，作为冻结参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的 `EsoXtsDisk` 驱动文档位于公开的 `v2-driver` 分支，驱动实现另行分发。
 
+> **驱动路线说明（避免混淆）：** ESO 2.0 发行版使用的是上表的 WDM `EsoXtsDisk`——控制设备 `\\.\EsoXtsDisk*` + PnP 总线 FDO `\Device\EsoXtsPdoBus` + 磁盘 PDO，INF 根设备为 `Root\EsoXtsPdo`。另有一条**私有实验线**：新路径 Storport 驱动（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，按 M1/M2/M3 里程碑推进）。它不在本仓库、不随任何发行版发布、没有公开源码，也没有 `\\.\EsoXtsDisk*` 控制设备或 `0x0022xxxx` IOCTL；两套 ABI 不能混用。
+
 ## 目录说明
 
 | 路径 | 内容 |
@@ -41,7 +43,7 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 ## 2.0 相对于 1.0 新增
 
 - **ESOX 磁盘：** 裸 XTS 块容器 — ESO2（`.eso2`，32 位 LBA）与 ESO3（`.eso3`，64 位 LBA），统一使用关联扩展名 `.esox`；支持稀疏与精简分配，由 `XtsBlockDevice` / `Eso3BlockDevice` 或内核驱动解密。
-- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，将附加容器暴露为 SCSI 磁盘，支持 L1–L4 读保护及由 Studio 应答的授权队列。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码与构建脚本另行分发；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。
+- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，把附加容器封装为磁盘 PDO（`FILE_DEVICE_DISK`，上报 `BusTypeScsi`），挂在 `Root\EsoXtsPdo` 根枚举总线设备下，支持 L1–L4 读保护及由 Studio 应答的授权队列。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码与构建脚本另行分发；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。新路径 Storport 原型不在此列，见上文的驱动路线说明。
 - **`.esokey`：** 受密码保护的密钥信封（文件或二维码），携带 DEK 与 key ID。
 - **无驱动导出：** 用户态只读解密为 VHD、VHDX、稀疏 IMG 或 QCOW2，并附 `.meta.json` 边车文件。
 - **常驻挂载：** DPAPI 保护的每用户条目，由登录任务（`Eso.Studio.exe --persist-mount`）恢复。
