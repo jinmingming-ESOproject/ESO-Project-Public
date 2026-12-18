@@ -78,7 +78,7 @@ payloadEnd  32 字节 EsoFooter 定位器（魔数 "ESOFTR01"）
 
 驱动在内核态完成真实 XTS 扇区 I/O 并执行保护策略；弹窗、白名单与用户决策由 Studio 管理。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码、Visual Studio 工程与构建脚本另行分发；本分支使用放到 `driver\xts\unsigned\` 下的未签名包。驱动未经微软或公共 CA 签名，安装依赖本机自签证书与测试签名，会降低系统信任边界。仅建议在测试机或虚拟机使用。
 
-> **不要与 C 方案混淆：** 另有一条私有的 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，M1/M2/M3 里程碑）。它不在本仓库、不随发行版发布，也没有 `\\.\EsoXtsDisk*` 控制设备与 `0x0022xxxx` IOCTL；其控制面是 miniport 的 `SRB_IO_CONTROL` 和总线的 MOUNT/UNMOUNT。本节只描述发布线 `EsoXtsDisk`。
+> **不要与新路径混淆：** 另有一条私有的 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，M1/M2/M3 里程碑）。它不在本仓库、不随发行版发布，也没有 `\\.\EsoXtsDisk*` 控制设备与 `0x0022xxxx` IOCTL；其控制面是 miniport 的 `SRB_IO_CONTROL` 和总线的 MOUNT/UNMOUNT。本节只描述发布线 `EsoXtsDisk`。
 
 ## 5. Studio 子系统
 

@@ -78,7 +78,7 @@ An `.esokey` file is a password-protected envelope containing the DEK (32 bytes)
 
 The driver performs real XTS sector I/O in kernel mode and enforces protection policy; Studio manages dialogs, whitelists, and user decisions. The public `v2-driver` branch contains redacted documentation only; driver source, the Visual Studio project, and build script are distributed separately. This branch consumes the unsigned package placed under `driver\xts\unsigned\`. The driver is not Microsoft- or public-CA-signed; installation uses a locally generated self-signed certificate and test signing, which lowers system trust boundaries. Use only on test machines or VMs.
 
-> **Do not confuse this with the C route:** a separate private Storport research line exists (`EsoXtsBus` KMDF virtual bus + `EsoXtsStorM1` Storport miniport, milestones M1/M2/M3). It is not in this repository, is not shipped, and has no `\\.\EsoXtsDisk*` control devices or `0x0022xxxx` IOCTLs; its control plane is the miniport `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT. This section describes the released `EsoXtsDisk` line only.
+> **Do not confuse this with the New Path:** a separate private Storport research line exists (`EsoXtsBus` KMDF virtual bus + `EsoXtsStorM1` Storport miniport, milestones M1/M2/M3). It is not in this repository, is not shipped, and has no `\\.\EsoXtsDisk*` control devices or `0x0022xxxx` IOCTLs; its control plane is the miniport `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT. This section describes the released `EsoXtsDisk` line only.
 
 ## 5. Studio subsystems
 
