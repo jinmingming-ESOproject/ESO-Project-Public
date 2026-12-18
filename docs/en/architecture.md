@@ -69,7 +69,7 @@ An `.esokey` file is a password-protected envelope containing the DEK (32 bytes)
 
 ## 4. `EsoXtsDisk` driver
 
-`EsoXtsDisk` is a WDM bus driver: its INF installs the root-enumerated device `Root\EsoXtsPdo`, which creates the PnP bus FDO (`\Device\EsoXtsPdoBus`). Attaching a container creates a disk PDO (`FILE_DEVICE_DISK`, reporting `BusTypeScsi` to the storage stack) that `disk.sys` takes over as a disk. Studio communicates through `\\.\EsoXtsDisk` IOCTLs:
+`EsoXtsDisk` is a WDM bus driver: its bus FDO is `\Device\EsoXtsPdoBus` (the INF declares the root-enumerated device hardware ID `Root\EsoXtsPdo`). Attaching a container creates a disk PDO (`FILE_DEVICE_DISK`, device ID `ESOBUS\GenDisk`, reporting `BusTypeScsi` to the storage stack) that `disk.sys` takes over as a disk. Studio communicates through `\\.\EsoXtsDisk` IOCTLs:
 
 - attach/detach by container path and DEK, format, read-only flag, and slot
 - protection level and policy configuration

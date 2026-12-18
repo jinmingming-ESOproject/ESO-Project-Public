@@ -43,7 +43,7 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 ## 2.0 相对于 1.0 新增
 
 - **ESOX 磁盘：** 裸 XTS 块容器 — ESO2（`.eso2`，32 位 LBA）与 ESO3（`.eso3`，64 位 LBA），统一使用关联扩展名 `.esox`；支持稀疏与精简分配，由 `XtsBlockDevice` / `Eso3BlockDevice` 或内核驱动解密。
-- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，把附加容器封装为磁盘 PDO（`FILE_DEVICE_DISK`，上报 `BusTypeScsi`），挂在 `Root\EsoXtsPdo` 根枚举总线设备下，支持 L1–L4 读保护及由 Studio 应答的授权队列。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码与构建脚本另行分发；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。新路径 Storport 原型不在此列，见上文的驱动路线说明。
+- **`EsoXtsDisk` 驱动接入：** WDM 内核总线驱动，把附加容器封装为磁盘 PDO（`FILE_DEVICE_DISK`，上报 `BusTypeScsi`），以 `ESOBUS\GenDisk` 子设备形式交给 `disk.sys` 接管，支持 L1–L4 读保护及由 Studio 应答的授权队列。公开的 `v2-driver` 分支只包含脱敏文档，驱动源码与构建脚本另行分发；未签名驱动包需另行放到 `driver\xts\unsigned` 供安装使用。新路径 Storport 原型不在此列，见上文的驱动路线说明。
 - **`.esokey`：** 受密码保护的密钥信封（文件或二维码），携带 DEK 与 key ID。
 - **无驱动导出：** 用户态只读解密为 VHD、VHDX、稀疏 IMG 或 QCOW2，并附 `.meta.json` 边车文件。
 - **常驻挂载：** DPAPI 保护的每用户条目，由登录任务（`Eso.Studio.exe --persist-mount`）恢复。

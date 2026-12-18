@@ -2,7 +2,7 @@
 
 **English** | [简体中文](#简体中文)
 
-`EsoXtsDisk` is the WDM kernel bus driver used by ESO 2.0 to expose ESO2/ESO3 raw XTS block containers as SCSI child disks under the root bus (`ROOT\SYSTEM\0001`). Studio talks to it through `\\.\EsoXtsDisk` IOCTLs.
+`EsoXtsDisk` is the WDM kernel bus driver used by ESO 2.0 to wrap ESO2/ESO3 raw XTS block containers as disk PDOs (`FILE_DEVICE_DISK`, reported to the storage stack as `BusTypeScsi`), exposed as `ESOBUS\GenDisk` child devices; the INF declares the root-enumerated bus device hardware ID `Root\EsoXtsPdo` and the bus FDO is `\Device\EsoXtsPdoBus`. Studio talks to it through `\\.\EsoXtsDisk` IOCTLs. This is the released WDM line; the private New Path Storport prototype (`EsoXtsBus` + `EsoXtsStorM1`) is a different implementation with its own control plane and is not described here.
 
 > The driver source, Visual Studio project, and `build-driver.ps1` are maintained on the **`v2-driver`** branch. This branch only contains the installer script and package layout.
 
@@ -83,7 +83,7 @@ The driver is self-signed, not signed by Microsoft or a public CA, and runs with
 
 ## 简体中文
 
-`EsoXtsDisk` 是 ESO 2.0 使用的 WDM 内核总线驱动，用于把 ESO2/ESO3 裸 XTS 块容器作为 SCSI 子磁盘挂载到根总线（`ROOT\SYSTEM\0001`）下。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 与其通信。
+`EsoXtsDisk` 是 ESO 2.0 使用的 WDM 内核总线驱动：把 ESO2/ESO3 裸 XTS 块容器封装为磁盘 PDO（`FILE_DEVICE_DISK`，向存储栈上报 `BusTypeScsi`），以 `ESOBUS\GenDisk` 子设备出现；INF 声明的根枚举总线设备硬件 ID 为 `Root\EsoXtsPdo`，总线 FDO 为 `\Device\EsoXtsPdoBus`。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 与其通信。本文描述的是发布线；私有的新路径 Storport 原型（`EsoXtsBus` + `EsoXtsStorM1`）是另一套实现，控制面不同，不在本文范围内。
 
 > 驱动源码、Visual Studio 工程与 `build-driver.ps1` 位于 **`v2-driver`** 分支。本分支只包含安装脚本与包布局。
 
