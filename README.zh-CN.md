@@ -20,7 +20,7 @@ ESO 2.0（版本 `2.0.1`，统一版）是 ESO 加密容器系统的当前源码
 
 > **WDK 状态：已冻结（非弃置）。** 旧 WDK/EsoDisk 驱动为冻结快照：不再更新，但并未弃置；它已从本分支移除，作为冻结参考保留在 `wdk-driver` 分支（从 `v2` 分出）以及 `main` 的 `driver/` 目录。构建或使用 ESO 2.0 不需要 WDK 工具链；维护中的 `EsoXtsDisk` 驱动文档位于公开的 `v2-driver` 分支，驱动实现另行分发。
 
-> **驱动路线说明（避免混淆）：** ESO 2.0 发行版使用的是上表的 WDM `EsoXtsDisk`——控制设备 `\\.\EsoXtsDisk*` + PnP 总线 FDO `\Device\EsoXtsPdoBus` + 磁盘 PDO，INF 根设备为 `Root\EsoXtsPdo`。另有一条**私有实验线**：新路径 Storport 驱动（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，按 M1/M2/M3 里程碑推进）。它不在本仓库、不随任何发行版发布、没有公开源码，也没有 `\\.\EsoXtsDisk*` 控制设备或 `0x0022xxxx` IOCTL；两套 ABI 不能混用。
+> **驱动路线说明（避免混淆）：** ESO 2.0 发行版使用的是上表的 WDM `EsoXtsDisk`——控制设备 `\\.\EsoXtsDisk*` + PnP 总线 FDO `\Device\EsoXtsPdoBus` + 磁盘 PDO，INF 根设备为 `Root\EsoXtsPdo`。另有一条**私有实验线**：新路径 Storport 驱动（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，按 M1/M2/M3 里程碑推进；M3 之后还有 M4 授权与读取保护、M5 安装/签名/回滚、M6 验收收尾的规划，尚未实现）。它不在本仓库、不随任何发行版发布、没有公开源码，也没有 `\\.\EsoXtsDisk*` 控制设备或 `0x0022xxxx` IOCTL；两套 ABI 不能混用。
 
 ## 目录说明
 
