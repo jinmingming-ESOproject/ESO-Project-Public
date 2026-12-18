@@ -6,7 +6,7 @@
 
 > **仅文档分支。** 公开的 `v2-driver` 分支有意只包含 Markdown 文档，不包含驱动源码、头文件、INF 文件、工程文件、构建脚本、安装脚本、二进制文件、证书或构建产物。驱动实现另行维护，不通过本分支分发。
 
-> **本文档只描述发布线 `EsoXtsDisk`。** ESO 2.0 另有一条私有的 C 方案 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，按 M1/M2/M3 里程碑推进）。它没有 `\\.\EsoXtsDisk*` 控制设备、没有 `0x0022xxxx` IOCTL、也没有 L1–L4 保护与授权队列；其控制面是 miniport 的 `SRB_IO_CONTROL` 与总线的 MOUNT/UNMOUNT。该线不在公开仓库，不随发行版发布，本文档中的设备名、IOCTL 与保护模型都不适用于它。
+> **本文档只描述发布线 `EsoXtsDisk`。** ESO 2.0 另有一条私有的新路径 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，按 M1/M2/M3 里程碑推进）。它没有 `\\.\EsoXtsDisk*` 控制设备、没有 `0x0022xxxx` IOCTL、也没有 L1–L4 保护与授权队列；其控制面是 miniport 的 `SRB_IO_CONTROL` 与总线的 MOUNT/UNMOUNT。该线不在公开仓库，不随发行版发布，本文档中的设备名、IOCTL 与保护模型都不适用于它。
 
 ## 分支关系
 

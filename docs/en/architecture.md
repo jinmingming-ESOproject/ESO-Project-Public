@@ -4,7 +4,7 @@
 
 This is the public, redacted architecture summary for `EsoXtsDisk` on the `v2-driver` branch. It intentionally omits implementation details, internal command codes, binary layouts, device-security descriptors, and build or installation procedures. **This branch contains Markdown documentation only; no driver source code is present.**
 
-> This document covers the released `EsoXtsDisk` line only. The private C-route Storport research line (`EsoXtsBus` + `EsoXtsStorM1`, M1/M2/M3) is not in this repository and is not shipped; its control plane is `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT, and it is not the same implementation as the control devices and protection model described here.
+> This document covers the released `EsoXtsDisk` line only. The private New Path Storport research line (`EsoXtsBus` + `EsoXtsStorM1`, M1/M2/M3) is not in this repository and is not shipped; its control plane is `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT, and it is not the same implementation as the control devices and protection model described here.
 
 ## 1. Role in ESO 2.0
 

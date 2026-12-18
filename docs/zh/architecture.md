@@ -4,7 +4,7 @@
 
 本文档是 `v2-driver` 分支上 `EsoXtsDisk` 的公开脱敏架构摘要，有意省略实现细节、内部命令码、二进制布局、设备安全描述符以及构建和安装流程。**本分支只包含 Markdown 文档，不包含任何驱动源码。**
 
-> 本文只描述发布线 `EsoXtsDisk`。私有的 C 方案 Storport 实验线（`EsoXtsBus` + `EsoXtsStorM1`，M1/M2/M3）不在本仓库、不随发行版发布，其控制面是 `SRB_IO_CONTROL` 与总线 MOUNT/UNMOUNT，和本文的控制设备、保护模型不是同一套实现。
+> 本文只描述发布线 `EsoXtsDisk`。私有的新路径 Storport 实验线（`EsoXtsBus` + `EsoXtsStorM1`，M1/M2/M3）不在本仓库、不随发行版发布，其控制面是 `SRB_IO_CONTROL` 与总线 MOUNT/UNMOUNT，和本文的控制设备、保护模型不是同一套实现。
 
 ## 1. 在 ESO 2.0 中的角色
 
