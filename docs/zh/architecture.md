@@ -4,6 +4,8 @@
 
 本文档是 `v2-driver` 分支上 `EsoXtsDisk` 的公开脱敏架构摘要，有意省略实现细节、内部命令码、二进制布局、设备安全描述符以及构建和安装流程。**本分支只包含 Markdown 文档，不包含任何驱动源码。**
 
+> 本文只描述发布线 `EsoXtsDisk`。私有的 C 方案 Storport 实验线（`EsoXtsBus` + `EsoXtsStorM1`，M1/M2/M3）不在本仓库、不随发行版发布，其控制面是 `SRB_IO_CONTROL` 与总线 MOUNT/UNMOUNT，和本文的控制设备、保护模型不是同一套实现。
+
 ## 1. 在 ESO 2.0 中的角色
 
 ESO 2.0 裸容器（`.eso2` / `.eso3`）是 XTS 加密的块容器。与 ESO 1.0 的 `.eso` 容器不同，它们不通过用户态 PE 加载器挂载。`v2` 分支上的 ESO 2.0 Studio 把容器挂载到 `EsoXtsDisk`，由内核驱动在 Windows 存储栈中暴露为一块磁盘。
