@@ -69,7 +69,7 @@ payloadEnd  32 字节 EsoFooter 定位器（魔数 "ESOFTR01"）
 
 ## 4. `EsoXtsDisk` 驱动
 
-`EsoXtsDisk` 是 WDM 总线驱动：INF 安装根枚举设备 `Root\EsoXtsPdo`，由它创建 PnP 总线 FDO（`\Device\EsoXtsPdoBus`）；容器附加后生成磁盘 PDO（`FILE_DEVICE_DISK`，向存储栈上报 `BusTypeScsi`），由 `disk.sys` 接管为磁盘。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 通信：
+`EsoXtsDisk` 是 WDM 总线驱动：总线 FDO 为 `\Device\EsoXtsPdoBus`（INF 声明的根枚举设备硬件 ID 是 `Root\EsoXtsPdo`）；容器附加后生成磁盘 PDO（`FILE_DEVICE_DISK`，设备 ID `ESOBUS\GenDisk`，向存储栈上报 `BusTypeScsi`），由 `disk.sys` 接管为磁盘。Studio 通过 `\\.\EsoXtsDisk` 的 IOCTL 通信：
 
 - 按容器路径与 DEK 执行 attach/detach，携带格式、只读标志与槽位
 - 保护级别与策略配置

@@ -39,7 +39,7 @@
 2. The dialog shows format, LBA width, capacity, sector size, block size, and sparse status.
 3. Enter the 64-hex-character DEK, or load a `.esokey` file / QR image, then click **Mount disk**.
 4. If the disk is new, open **Disk Management**, initialize it (GPT or MBR), create and format a volume.
-5. The disk appears as a normal SCSI disk under `ROOT\SYSTEM\0001`. Detach with **Unmount**; use **Unmount PDO** if the device node must be removed from the device tree.
+5. The disk appears as an `ESOBUS\GenDisk` child device and is enumerated as a normal SCSI disk. Detach with **Unmount**; use **Unmount PDO** if the device node must be removed from the device tree.
 
 ### 3.3 Kernel driver installation
 
@@ -118,7 +118,7 @@ The CLI addresses classic `.eso` containers. ESO2/ESO3 disks are created through
 | Driver not installed / limited | Install manually as in section 3.3; confirm test signing reboot took effect. |
 | `0xC0000428` on driver load | Signature/test signing not ready; do not force load. |
 | Driver window reports service marked for deletion | Reboot, then repair/install. |
-| Disk attached but no disk in Disk Management | Check root bus state; Studio repairs `ROOT\SYSTEM\0001` with `pnputil /restart-device` when disabled. If still missing, unmount PDO, reboot, retry. |
+| Disk attached but no disk in Disk Management | Check bus state; Studio tries to recover a disabled bus device with `pnputil /restart-device`. If still missing, unmount PDO, reboot, retry. |
 | `sc stop` returns 1052 | No hot stop control; disable start type, reboot, then delete/reinstall. |
 | Wrong `.esokey` or QR | Verify password, QR image quality, and that the key belongs to this container. |
 | Export fails with insufficient space | Free space (QCOW2 needs roughly twice allocated blocks plus 64 MiB) and use NTFS/ReFS for IMG. |
