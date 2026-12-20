@@ -1,12 +1,12 @@
-# EsoXtsDisk — ESO 2.0 Raw XTS Disk Driver (Documentation Branch)
+# EsoXtsDisk — ESO 2.0 Raw XTS Disk Driver (Driver Documentation and New Path M1 Source)
 
 **English** | [简体中文](README.zh-CN.md)
 
 `EsoXtsDisk` is the maintained Windows kernel driver component for ESO 2.0 raw XTS containers (`.eso2` / `.eso3`). It exposes an attached encrypted container as a disk device under the Windows storage stack, while ESO 2.0 Studio manages attach/detach operations and access-protection policy.
 
-> **Documentation-only branch.** This public `v2-driver` branch intentionally contains Markdown documentation only. It does not contain driver source, headers, INF files, project files, build scripts, installation scripts, binaries, certificates, or build outputs. The implementation is maintained separately and is not distributed from this branch.
+> **Branch contents.** This public `v2-driver` branch contains documentation for `EsoXtsDisk` plus the frozen New Path Storport M1 driver source under [`StorportC-M1/`](StorportC-M1/README.md) (version 0.2.3.13, GPL-3.0-only). It does not contain the `EsoXtsDisk` driver source, later New Path milestones (M2+), binaries, certificates, or build outputs.
 
-> **This document covers the released `EsoXtsDisk` line only.** ESO 2.0 also has a private New Path Storport research line (`EsoXtsBus` KMDF virtual bus + `EsoXtsStorM1` Storport miniport, milestones M1/M2/M3; M4 authorization and read protection, M5 install/signing/rollback and M6 acceptance are planned, not implemented). It has no `\\.\EsoXtsDisk*` control devices, no `0x0022xxxx` IOCTLs and no L1–L4 protection or authorization queue; its control plane is the miniport `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT. That line is not in the public repository and is not shipped; none of the device names, IOCTLs or protection model described here apply to it.
+> **The `EsoXtsDisk` line and the New Path line are separate.** The documents below cover the released `EsoXtsDisk` line only. ESO 2.0 also has a New Path Storport research line (`EsoXtsBus` KMDF virtual bus + `EsoXtsStorM1` Storport miniport, milestones M1/M2/M3; M4 authorization and read protection, M5 install/signing/rollback, and M6 acceptance are planned, not implemented). The frozen M1 proof-of-concept source is published on this branch under [`StorportC-M1/`](StorportC-M1/README.md); M2–M6 source is not published. It has no `\\.\EsoXtsDisk*` control devices, no `0x0022xxxx` IOCTLs and no L1–L4 protection or authorization queue; the M1 control plane is the miniport `SRB_IO_CONTROL` diagnostic interface (`ControlCode = 1`), and later milestones add the bus MOUNT/UNMOUNT. It is not shipped in any release; none of the device names, IOCTLs or protection model described here apply to it.
 
 ## Branch lineage
 
@@ -14,7 +14,7 @@
 main (ESO 1.0)
 ├── ultrazip (UltraZip entertainment project)
 └── v2 (ESO 2.0)
-    ├── v2-driver (this branch — documentation-only public branch for EsoXtsDisk)
+    ├── v2-driver (this branch — EsoXtsDisk documentation + public New Path M1 driver source)
     └── wdk-driver (frozen initial WDK EsoDisk driver, not deprecated)
 ```
 
@@ -59,11 +59,18 @@ Protection checks apply to the direct control-device path. Reads and writes thro
 - Protection levels and the authorization queue cover the direct control-device path; mounted-volume I/O arrives from the System context.
 - Crash-consistency and power-loss behavior have not been validated. Partial-sector writes use read-modify-write and may be sensitive to interrupted writes.
 
+## New Path Storport M1 source
+
+The frozen M1 snapshot of the New Path Storport miniport is included under [`StorportC-M1/`](StorportC-M1/README.md). M1 is a RAM-backed 16 MiB proof-of-concept with no XTS encryption and no container support; see its README for capabilities, source hashes, build notes, and test-VM-only warnings. It is a different driver line from `EsoXtsDisk`.
+
 ## Documentation and license
 
 - [Architecture overview (English)](docs/en/architecture.md)
 - [架构说明（中文）](docs/zh/architecture.md)
+- [New Path M1 driver (English)](StorportC-M1/README.md)
+- [新路径 M1 驱动（中文）](StorportC-M1/README.zh-CN.md)
 - [Licensing scope](LICENSING.md)
 - [MIT License text](LICENSE.md)
+- [GPL-3.0-only License text](LICENSE-GPL-3.0)
 
-Documentation in this branch is licensed under the MIT License. Driver source, when distributed, is licensed under GPL-3.0-only. No driver source code is present in this branch.
+Documentation in this branch is licensed under the MIT License. The New Path M1 driver source and build script under `StorportC-M1/` are licensed under GPL-3.0-only. The `EsoXtsDisk` driver implementation is not present on this branch; when distributed separately, it is licensed under GPL-3.0-only.

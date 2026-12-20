@@ -2,9 +2,9 @@
 
 [简体中文](../zh/architecture.md) | **English**
 
-This is the public, redacted architecture summary for `EsoXtsDisk` on the `v2-driver` branch. It intentionally omits implementation details, internal command codes, binary layouts, device-security descriptors, and build or installation procedures. **This branch contains Markdown documentation only; no driver source code is present.**
+This is the public, redacted architecture summary for `EsoXtsDisk` on the `v2-driver` branch. It intentionally omits implementation details, internal command codes, binary layouts, device-security descriptors, and build or installation procedures. **This document covers `EsoXtsDisk` documentation only; the `EsoXtsDisk` driver source is not present on this branch. The frozen New Path M1 source is included separately under [`StorportC-M1/`](../../StorportC-M1/README.md).**
 
-> This document covers the released `EsoXtsDisk` line only. The private New Path Storport research line (`EsoXtsBus` + `EsoXtsStorM1`, M1/M2/M3; later M4–M6 stages are planned, not implemented) is not in this repository and is not shipped; its control plane is `SRB_IO_CONTROL` plus the bus MOUNT/UNMOUNT, and it is not the same implementation as the control devices and protection model described here.
+> This document covers the released `EsoXtsDisk` line only. The separate New Path Storport research line (`EsoXtsBus` + `EsoXtsStorM1`, M1/M2/M3; later M4–M6 stages are planned, not implemented) is not shipped. Its frozen M1 proof-of-concept source is published under [`StorportC-M1/`](../../StorportC-M1/README.md); M2–M6 source is not published. The M1 control plane is `SRB_IO_CONTROL`, and later milestones add the bus MOUNT/UNMOUNT; it is not the same implementation as the control devices and protection model described here.
 
 ## 1. Role in ESO 2.0
 
@@ -20,11 +20,11 @@ The legacy WDK `EsoDisk` skeleton is a frozen snapshot (not deprecated) on the `
 main (ESO 1.0)
 ├── ultrazip (UltraZip entertainment project)
 └── v2 (ESO 2.0)
-    ├── v2-driver (this branch — documentation-only public branch)
+    ├── v2-driver (this branch — EsoXtsDisk documentation + public New Path M1 driver source)
     └── wdk-driver (frozen initial WDK EsoDisk driver, not deprecated)
 ```
 
-The driver implementation, build tooling, and test-signing package are maintained separately and are not distributed from this public branch.
+The `EsoXtsDisk` driver implementation, build tooling, and test-signing package are maintained separately and are not distributed from this public branch. The published New Path M1 source is documented under `StorportC-M1/`.
 
 ## 3. High-level attach and I/O model
 
@@ -65,4 +65,4 @@ Protection checks run on direct control-device read/write requests. Reads and wr
 
 ## 7. Documentation and license
 
-This architecture summary and all documentation on this branch are licensed under the MIT License. Driver source code is not present on this branch; when distributed separately, it is licensed under GPL-3.0-only. See [LICENSING.md](../../LICENSING.md).
+This architecture summary and all documentation on this branch are licensed under the MIT License. The New Path M1 driver source under `StorportC-M1/` is licensed under GPL-3.0-only (see [LICENSE-GPL-3.0](../../LICENSE-GPL-3.0)); the `EsoXtsDisk` driver implementation is not present on this branch and is GPL-3.0-only when distributed separately. See [LICENSING.md](../../LICENSING.md).

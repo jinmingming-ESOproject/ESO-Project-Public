@@ -1,0 +1,59 @@
+; EsoXtsStorM1 - Storport virtual miniport M1 proof of concept.
+; Root-enumerated virtual SCSI adapter, one 128 MiB RAM-backed LUN.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=SCSIAdapter
+ClassGuid={4D36E97B-E325-11CE-BFC1-08002BE10318}
+Provider=%ProviderName%
+CatalogFile=esoxtsstorm1.cat
+DriverVer=12/01/2026,0.2.0.8
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[Manufacturer]
+%ProviderName%=EsoXtsStorM1Devices,NTamd64
+
+[EsoXtsStorM1Devices.NTamd64]
+%EsoXtsStorM1Desc%=EsoXtsStorM1_Install, Root\EsoXtsStorM1
+
+[DefaultInstall]
+CopyFiles = EsoXtsStorM1_CopyFiles
+AddService = EsoXtsStorM1, 0x00000002, EsoXtsStorM1_Service_Install
+
+[DefaultInstall.NT]
+CopyFiles = EsoXtsStorM1_CopyFiles
+AddService = EsoXtsStorM1, 0x00000002, EsoXtsStorM1_Service_Install
+
+[DefaultInstall.NT.Services]
+AddService = EsoXtsStorM1, 0x00000002, EsoXtsStorM1_Service_Install
+
+[EsoXtsStorM1_Install]
+CopyFiles = EsoXtsStorM1_CopyFiles
+
+[EsoXtsStorM1_Install.Services]
+AddService = EsoXtsStorM1, 0x00000002, EsoXtsStorM1_Service_Install
+
+[EsoXtsStorM1_Service_Install]
+DisplayName    = %ServiceDesc%
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\EsoXtsStorM1.sys
+LoadOrderGroup = SCSI miniport
+
+[EsoXtsStorM1_CopyFiles]
+EsoXtsStorM1.sys
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+EsoXtsStorM1.sys = 1
+
+[Strings]
+ProviderName = "ESO XTS Lab"
+ServiceDesc = "ESO XTS Storport M1 Virtual Adapter"
+DiskName = "ESO XTS Storport M1"
+EsoXtsStorM1Desc = "ESO XTS Storport M1 Virtual Adapter"

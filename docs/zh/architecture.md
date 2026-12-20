@@ -2,9 +2,9 @@
 
 **简体中文** | [English](../en/architecture.md)
 
-本文档是 `v2-driver` 分支上 `EsoXtsDisk` 的公开脱敏架构摘要，有意省略实现细节、内部命令码、二进制布局、设备安全描述符以及构建和安装流程。**本分支只包含 Markdown 文档，不包含任何驱动源码。**
+本文档是 `v2-driver` 分支上 `EsoXtsDisk` 的公开脱敏架构摘要，有意省略实现细节、内部命令码、二进制布局、设备安全描述符以及构建和安装流程。**本文只覆盖 `EsoXtsDisk` 文档；`EsoXtsDisk` 驱动源码不在本分支。冻结的新路径 M1 源码单独放在 [`StorportC-M1/`](../../StorportC-M1/README.zh-CN.md)。**
 
-> 本文只描述发布线 `EsoXtsDisk`。私有的新路径 Storport 实验线（`EsoXtsBus` + `EsoXtsStorM1`，M1/M2/M3；后续 M4–M6 规划尚未实现）不在本仓库、不随发行版发布，其控制面是 `SRB_IO_CONTROL` 与总线 MOUNT/UNMOUNT，和本文的控制设备、保护模型不是同一套实现。
+> 本文只描述发布线 `EsoXtsDisk`。另行维护的新路径 Storport 实验线（`EsoXtsBus` + `EsoXtsStorM1`，M1/M2/M3；后续 M4–M6 规划尚未实现）不随发行版发布。其冻结的 M1 概念验证源码公开在 [`StorportC-M1/`](../../StorportC-M1/README.zh-CN.md)；M2–M6 源码未公开。M1 的控制面是 `SRB_IO_CONTROL`，后续里程碑加入总线 MOUNT/UNMOUNT，和本文的控制设备、保护模型不是同一套实现。
 
 ## 1. 在 ESO 2.0 中的角色
 
@@ -20,11 +20,11 @@ ESO 2.0 裸容器（`.eso2` / `.eso3`）是 XTS 加密的块容器。与 ESO 1.0
 main (ESO 1.0)
 ├── ultrazip (UltraZip 娱乐项目)
 └── v2 (ESO 2.0)
-    ├── v2-driver (本分支 — 公开纯文档分支)
+    ├── v2-driver (本分支 — EsoXtsDisk 文档 + 公开的新路径 M1 驱动源码)
     └── wdk-driver (冻结的初始 WDK EsoDisk 驱动，非弃置)
 ```
 
-驱动实现、构建工具与测试签名包另行维护，不通过本公开分支分发。
+`EsoXtsDisk` 驱动实现、构建工具与测试签名包另行维护，不通过本公开分支分发。公开的新路径 M1 源码说明见 `StorportC-M1/`。
 
 ## 3. 挂载与 I/O 模型概要
 
@@ -65,4 +65,4 @@ L2/L3 访问未命中白名单时，请求会在限定时间内排队等待。�
 
 ## 7. 文档与许可证
 
-本架构摘要及本分支上的全部文档采用 MIT 许可证。本分支不包含驱动源码；驱动源码另行分发时采用 GPL-3.0-only。详见 [LICENSING.md](../../LICENSING.md)。
+本架构摘要及本分支上的全部文档采用 MIT 许可证。`StorportC-M1/` 下的新路径 M1 驱动源码采用 GPL-3.0-only（见 [LICENSE-GPL-3.0](../../LICENSE-GPL-3.0)）；`EsoXtsDisk` 驱动实现不在本分支，另行分发时采用 GPL-3.0-only。详见 [LICENSING.md](../../LICENSING.md)。

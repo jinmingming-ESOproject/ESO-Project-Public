@@ -1,12 +1,12 @@
-# EsoXtsDisk — ESO 2.0 裸 XTS 磁盘驱动（文档分支）
+# EsoXtsDisk — ESO 2.0 裸 XTS 磁盘驱动（驱动文档与 New Path M1 源码）
 
 [English](README.md) | **简体中文**
 
 `EsoXtsDisk` 是 ESO 2.0 裸 XTS 容器（`.eso2` / `.eso3`）所使用、持续维护的 Windows 内核驱动组件。它把已挂载的加密容器作为磁盘设备暴露给 Windows 存储栈，由 ESO 2.0 Studio 管理挂载/分离操作以及访问保护策略。
 
-> **仅文档分支。** 公开的 `v2-driver` 分支有意只包含 Markdown 文档，不包含驱动源码、头文件、INF 文件、工程文件、构建脚本、安装脚本、二进制文件、证书或构建产物。驱动实现另行维护，不通过本分支分发。
+> **分支内容。** 公开的 `v2-driver` 分支包含 `EsoXtsDisk` 文档，以及 [`StorportC-M1/`](StorportC-M1/README.zh-CN.md) 下冻结的新路径 Storport M1 驱动源码（版本 0.2.3.13，GPL-3.0-only）。本分支不包含 `EsoXtsDisk` 驱动源码、M2 及后续里程碑源码、二进制、证书或构建产物。
 
-> **本文档只描述发布线 `EsoXtsDisk`。** ESO 2.0 另有一条私有的新路径 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，按 M1/M2/M3 里程碑推进；M3 之后还有 M4 授权与读取保护、M5 安装/签名/回滚、M6 验收收尾的规划，尚未实现）。它没有 `\\.\EsoXtsDisk*` 控制设备、没有 `0x0022xxxx` IOCTL、也没有 L1–L4 保护与授权队列；其控制面是 miniport 的 `SRB_IO_CONTROL` 与总线的 MOUNT/UNMOUNT。该线不在公开仓库，不随发行版发布，本文档中的设备名、IOCTL 与保护模型都不适用于它。
+> **`EsoXtsDisk` 与 New Path 是两条独立的驱动线。** 下文只描述已发布的 `EsoXtsDisk` 发布线。ESO 2.0 另有一条新路径 Storport 实验线（`EsoXtsBus` KMDF 虚拟总线 + `EsoXtsStorM1` Storport miniport，M1/M2/M3 里程碑；M4 授权与读取保护、M5 安装/签名/回滚、M6 验收为规划项，尚未实现）。冻结的 M1 概念验证源码已公开在本分支 [`StorportC-M1/`](StorportC-M1/README.zh-CN.md)；M2–M6 源码未公开。新路径没有 `\\.\EsoXtsDisk*` 控制设备、没有 `0x0022xxxx` IOCTL、也没有 L1–L4 保护与授权队列；M1 控制面只有 miniport 的 `SRB_IO_CONTROL` 诊断接口（`ControlCode = 1`），后续里程碑再引入总线的 MOUNT/UNMOUNT。它不随任何发行版发布；本文档中的 `EsoXtsDisk` 设备名、IOCTL 与保护模型都不适用于它。
 
 ## 分支关系
 
@@ -14,7 +14,7 @@
 main (ESO 1.0)
 ├── ultrazip (UltraZip 娱乐项目)
 └── v2 (ESO 2.0)
-    ├── v2-driver (本分支 — EsoXtsDisk 的公开纯文档分支)
+    ├── v2-driver (本分支 — EsoXtsDisk 文档 + 公开的新路径 M1 驱动源码)
     └── wdk-driver (冻结的初始 WDK EsoDisk 驱动，非弃置)
 ```
 
@@ -59,11 +59,18 @@ ESO 2.0 裸容器是 XTS 加密的块容器。与 ESO 1.0 的 `.eso` 容器不�
 - 保护级别与授权队列只覆盖控制设备的直接访问路径；已挂载卷的 I/O 来自 System 上下文。
 - 尚未验证崩溃一致性与掉电行为。部分扇区写入采用读-改-写，可能对中断写入敏感。
 
+## 新路径 Storport M1 源码
+
+新路径 Storport miniport 的冻结 M1 快照位于 [`StorportC-M1/`](StorportC-M1/README.zh-CN.md)。M1 是 16 MiB 内存盘概念验证，没有 XTS 加密，也没有容器支持；能力、源码哈希、构建说明与测试虚拟机警告见该目录 README。它与 `EsoXtsDisk` 属于不同的驱动线。
+
 ## 文档与许可证
 
 - [Architecture overview (English)](docs/en/architecture.md)
 - [架构说明（中文）](docs/zh/architecture.md)
+- [New Path M1 driver (English)](StorportC-M1/README.md)
+- [新路径 M1 驱动（中文）](StorportC-M1/README.zh-CN.md)
 - [许可证范围说明](LICENSING.md)
 - [MIT 许可证文本](LICENSE.md)
+- [GPL-3.0-only 许可证文本](LICENSE-GPL-3.0)
 
-本分支中的文档采用 MIT 许可证。驱动源码在分发时采用 GPL-3.0-only。本分支不包含任何驱动源码。
+本分支中的文档采用 MIT 许可证。`StorportC-M1/` 下的新路径 M1 驱动源码与构建脚本采用 GPL-3.0-only。`EsoXtsDisk` 驱动源码不在本分支；另行分发时采用 GPL-3.0-only。
